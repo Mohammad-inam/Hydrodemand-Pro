@@ -14,6 +14,7 @@ import {
   PlantResults,
   PumpResults,
   PipeResults,
+  PopulationForecastResults,
   ProjectState
 } from '../types/engineering';
 
@@ -30,6 +31,7 @@ interface ExportReportModalProps {
   plantResults: PlantResults;
   pumpResults: PumpResults;
   pipeResults: PipeResults;
+  populationResults: PopulationForecastResults;
   activePresetName: string;
 }
 
@@ -46,6 +48,7 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
   plantResults,
   pumpResults,
   pipeResults,
+  populationResults,
   activePresetName
 }) => {
   const [copied, setCopied] = useState(false);
@@ -63,6 +66,14 @@ Prepared by Lead Engineer: Mohammad Inam
 Project: ${project.name}
 Active Standard: ${activePresetName}
 Assessment Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}
+
+0. POPULATION FORECAST (${project.populationAssumptions.cityName})
+------------------------------------------------------------
+- Base Census (${populationResults.baseYear}): ${populationResults.basePopulation.toLocaleString()} capita
+- Selected Method: ${populationResults.selectedResult.label}
+- Target Forecast (${populationResults.targetYear}): ${populationResults.selectedResult.forecastedPopulation.toLocaleString()} capita
+- Forecasted Avg Demand (${populationResults.futurePerCapitaLpcd.toFixed(1)} L/c/d): ${populationResults.selectedResult.avgDemandMld.toFixed(2)} MLD
+- Coincident Fire + Max Daily Flow: ${populationResults.selectedResult.firePlusMaxDailyM3s.toFixed(4)} m³/s
 
 1. TOTAL DAILY WATER CONSUMPTION
 ------------------------------------------------------------
@@ -173,6 +184,37 @@ Hydraulic Engineering Division
               <p className="text-slate-400">
                 Standard: {activePresetName} • {new Date().toLocaleDateString()}
               </p>
+            </div>
+          </div>
+
+          {/* Section 0: Population Forecast */}
+          <div className="space-y-2">
+            <h2 className="text-xs font-black uppercase tracking-wider text-indigo-800 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1 rounded-lg">
+              0. Population Forecast ({project.populationAssumptions.cityName} · {populationResults.targetYear})
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-1">
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] text-slate-400 block">Method</span>
+                <strong className="text-slate-900 dark:text-white">{populationResults.selectedResult.shortLabel}</strong>
+              </div>
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] text-slate-400 block">Forecasted Pop</span>
+                <strong className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
+                  {populationResults.selectedResult.forecastedPopulation.toLocaleString()}
+                </strong>
+              </div>
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] text-slate-400 block">Design Flow (MLD)</span>
+                <strong className="font-mono tabular-nums text-teal-600 dark:text-teal-400">
+                  {populationResults.selectedResult.avgDemandMld.toFixed(2)} MLD
+                </strong>
+              </div>
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] text-slate-400 block">Fire + Max Daily</span>
+                <strong className="font-mono tabular-nums text-amber-600 dark:text-amber-400">
+                  {populationResults.selectedResult.firePlusMaxDailyM3s.toFixed(4)} m³/s
+                </strong>
+              </div>
             </div>
           </div>
 

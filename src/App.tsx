@@ -8,6 +8,7 @@ import confetti from 'canvas-confetti';
 import { Header } from './components/Header';
 import { Navbar, ActiveTab } from './components/Navbar';
 import { DemandModule } from './components/DemandModule';
+import { PopulationModule } from './components/PopulationModule';
 import { PlantModule } from './components/PlantModule';
 import { PumpModule } from './components/PumpModule';
 import { PipeModule } from './components/PipeModule';
@@ -17,6 +18,7 @@ import { BiometricModal } from './components/BiometricModal';
 import { PresetManagerModal } from './components/PresetManagerModal';
 import { ProjectSyncModal } from './components/ProjectSyncModal';
 import { ExportReportModal } from './components/ExportReportModal';
+import { GeminiChatDrawer, ChatMessage } from './components/GeminiChatDrawer';
 
 import {
   ProjectState,
@@ -25,7 +27,8 @@ import {
   PresetStandard,
   PlantAssumptions,
   PumpAssumptions,
-  PipeAssumptions
+  PipeAssumptions,
+  PopulationAssumptions
 } from './types/engineering';
 import {
   loadSavedProject,
@@ -37,6 +40,7 @@ import {
   calculatePlant,
   calculatePump,
   calculatePipe,
+  calculatePopulationForecast,
   PRESET_STANDARDS,
   DEFAULT_CATEGORIES
 } from './utils/engineeringMath';
@@ -57,7 +61,7 @@ export default function App() {
   const [deviceViewMode, setDeviceViewMode] = useState<'responsive' | 'mobile'>('responsive');
 
   // 4. Navigation Tab
-  const [activeTab, setActiveTab] = useState<ActiveTab>('demand');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('population');
 
   // 5. Cloud Sync Status
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({
@@ -80,6 +84,8 @@ export default function App() {
   const [isProjectsOpen, setIsProjectsOpen] = useState(false);
   const [isBiometricOpen, setIsBiometricOpen] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
 
   // Sync dark mode with document root
   useEffect(() => {
@@ -161,11 +167,30 @@ export default function App() {
     return calculatePipe(demandTotals.totalDailyM3, project.pipeAssumptions);
   }, [demandTotals.totalDailyM3, project.pipeAssumptions]);
 
+  const populationResults = useMemo(() => {
+    return calculatePopulationForecast(project.populationAssumptions);
+  }, [project.populationAssumptions]);
+
   // Active preset name lookup
   const activePresetName = useMemo(() => {
     const standard = PRESET_STANDARDS.find(s => s.id === project.activePresetId);
     return standard ? standard.name : project.activePresetId;
   }, [project.activePresetId]);
+
+  const projectContextSummary = useMemo(() => {
+    const sel = populationResults.selectedResult;
+    const maxDailyWithFireMld = (sel.maxDailyM3d + sel.fireDemandM3d) / 1000;
+    return [
+      `Project: ${project.name} (Preset: ${activePresetName})`,
+      `Forecast Area: ${project.populationAssumptions.cityName}, Target Year: ${project.populationAssumptions.targetYear}, Method: ${sel.label}`,
+      `Forecasted Population: ${Math.round(sel.forecastedPopulation).toLocaleString()} | Per-Capita: ${project.populationAssumptions.perCapitaDemandLpcd} L/c/d`,
+      `Avg Forecast Demand: ${sel.avgDemandMld.toFixed(2)} MLD | Max Daily + Fire: ${maxDailyWithFireMld.toFixed(2)} MLD`,
+      `Demand Breakdown Total: ${demandTotals.totalDailyM3.toFixed(1)} m³/d (${demandTotals.totalDailyMGD.toFixed(3)} MGD) with ${project.lossPercentage}% NRW loss`,
+      `WTP Design Capacity: ${plantResults.designCapM3h.toFixed(1)} m³/h (Raw intake: ${plantResults.rawIntakeM3h.toFixed(1)} m³/h)`,
+      `Pump Duty: TDH ${pumpResults.tdh.toFixed(1)} m, Hydraulic Power ${pumpResults.hydraulicPowerKw.toFixed(2)} kW, Motor ${pumpResults.motorRatingKw.toFixed(2)} kW`,
+      `Pipe Reach: ID ${pipeResults.selectedDiameterMm} mm, Velocity ${pipeResults.actualVelocity.toFixed(2)} m/s (${pipeResults.status}), Head Loss ${pipeResults.headLossM.toFixed(2)} m`
+    ].join('\n');
+  }, [project.name, project.populationAssumptions, project.lossPercentage, activePresetName, populationResults, demandTotals, plantResults, pumpResults, pipeResults]);
 
   // Category modification handlers
   const handleUpdateCategoryQty = (index: number, val: number) => {
@@ -263,6 +288,47 @@ export default function App() {
     setProject(prev => ({ ...prev, pipeAssumptions: newAssumptions }));
   };
 
+  const handleUpdatePopulationAssumptions = (newAssumptions: PopulationAssumptions) => {
+    setProject(prev => ({ ...prev, populationAssumptions: newAssumptions }));
+  };
+
+  const handleApplyPopulationToDemand = (
+    forecastedPopulation: number,
+    perCapitaLpcd: number,
+    syncRate: boolean
+  ) => {
+    setProject(prev => {
+      const hasResidential = prev.categories.some(c => c.id === 'residential');
+      const updatedCategories = hasResidential
+        ? prev.categories.map(cat =>
+            cat.id === 'residential'
+              ? {
+                  ...cat,
+                  qty: forecastedPopulation,
+                  rate: syncRate ? perCapitaLpcd : cat.rate
+                }
+              : cat
+          )
+        : [
+            {
+              id: 'residential',
+              name: 'Residential (Urban, Full Plumbing)',
+              unit: 'CAPITA',
+              defaultRate: 200,
+              qty: forecastedPopulation,
+              rate: syncRate ? perCapitaLpcd : 200,
+              icon: 'Home',
+              color: '#0284c7'
+            },
+            ...prev.categories
+          ];
+      return {
+        ...prev,
+        categories: updatedCategories
+      };
+    });
+  };
+
   const toggleDarkMode = () => {
     setIsDarkMode(prev => !prev);
   };
@@ -288,6 +354,8 @@ export default function App() {
           syncStatus={syncStatus}
           triggerSync={triggerSync}
           onOpenSearch={() => setIsSearchOpen(true)}
+          onOpenChat={() => setIsChatOpen(true)}
+          chatMessageCount={chatMessages.length}
           onOpenPresets={() => setIsPresetsOpen(true)}
           onOpenProjects={() => setIsProjectsOpen(true)}
           onOpenBiometric={() => setIsBiometricOpen(true)}
@@ -306,6 +374,16 @@ export default function App() {
 
         {/* Main Application Area */}
         <main className="flex-1 p-3 sm:p-6 space-y-6">
+          {activeTab === 'population' && (
+            <PopulationModule
+              assumptions={project.populationAssumptions}
+              results={populationResults}
+              onUpdateAssumptions={handleUpdatePopulationAssumptions}
+              onApplyToDemand={handleApplyPopulationToDemand}
+              isDarkMode={isDarkMode}
+            />
+          )}
+
           {activeTab === 'demand' && (
             <DemandModule
               categories={demandTotals.categories}
@@ -427,7 +505,17 @@ export default function App() {
         plantResults={plantResults}
         pumpResults={pumpResults}
         pipeResults={pipeResults}
+        populationResults={populationResults}
         activePresetName={activePresetName}
+      />
+
+      <GeminiChatDrawer
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+        messages={chatMessages}
+        onAddMessage={msg => setChatMessages(prev => [...prev, msg])}
+        onClearHistory={() => setChatMessages([])}
+        projectContextSummary={projectContextSummary}
       />
     </div>
   );

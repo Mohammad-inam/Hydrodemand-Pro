@@ -12,7 +12,8 @@ import {
   Sliders,
   FolderOpen,
   Smartphone,
-  Monitor
+  Monitor,
+  MessageSquare
 } from 'lucide-react';
 import { SyncStatus } from '../types/engineering';
 
@@ -22,6 +23,8 @@ interface HeaderProps {
   syncStatus: SyncStatus;
   triggerSync: () => void;
   onOpenSearch: () => void;
+  onOpenChat: () => void;
+  chatMessageCount?: number;
   onOpenPresets: () => void;
   onOpenProjects: () => void;
   onOpenBiometric: () => void;
@@ -37,6 +40,8 @@ export const Header: React.FC<HeaderProps> = ({
   syncStatus,
   triggerSync,
   onOpenSearch,
+  onOpenChat,
+  chatMessageCount = 0,
   onOpenPresets,
   onOpenProjects,
   onOpenBiometric,
@@ -77,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Quick Search trigger */}
           <button
             onClick={onOpenSearch}
-            className="flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition cursor-pointer"
+            className="flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition cursor-pointer whitespace-nowrap shrink-0"
             title="Search parameters, formulas, standards (Ctrl+K)"
           >
             <Search className="w-3.5 h-3.5 text-sky-500" />
@@ -85,6 +90,21 @@ export const Header: React.FC<HeaderProps> = ({
             <kbd className="hidden lg:inline text-[9px] px-1.5 py-0.5 bg-white dark:bg-slate-900 rounded border border-slate-300 dark:border-slate-700 text-slate-400">
               ⌘K
             </kbd>
+          </button>
+
+          {/* Gemini Engineering Assistant Drawer trigger */}
+          <button
+            onClick={onOpenChat}
+            className="relative flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-xs transition cursor-pointer whitespace-nowrap shrink-0"
+            title="Open Gemini Engineering Chatbot & Web Grounding"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">AI Chat</span>
+            {chatMessageCount > 0 && (
+              <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded-full bg-white/20 text-white">
+                {chatMessageCount}
+              </span>
+            )}
           </button>
 
           {/* Cloud Sync Status */}

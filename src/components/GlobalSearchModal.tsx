@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Search,
   X,
+  Users,
   PieChart,
   Factory,
   Zap,
@@ -18,7 +19,7 @@ interface SearchItem {
   title: string;
   description: string;
   tab: ActiveTab;
-  category: 'Demand' | 'Treatment' | 'Pump' | 'Pipe' | 'Reference' | 'Standard';
+  category: 'Forecast' | 'Demand' | 'Treatment' | 'Pump' | 'Pipe' | 'Reference' | 'Standard';
 }
 
 interface GlobalSearchModalProps {
@@ -49,6 +50,42 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
   // Build searchable catalog
   const catalog: SearchItem[] = [
+    // Population forecasting items
+    {
+      id: 'item_pop_geometric',
+      title: 'Geometric Increase Method (Pₙ = P₀(1 + r)ⁿ)',
+      description: 'Compound population projection for young, fast-growing Pakistani cities',
+      tab: 'population',
+      category: 'Forecast'
+    },
+    {
+      id: 'item_pop_arithmetic',
+      title: 'Arithmetic Increase Method (Pₙ = P₀ + n·x̄)',
+      description: 'Linear numerical increase projection for old, stable towns',
+      tab: 'population',
+      category: 'Forecast'
+    },
+    {
+      id: 'item_pop_incremental',
+      title: 'Incremental Increase Method (Pₙ = P₀ + n·x̄ + ½n(n+1)·ȳ)',
+      description: 'Variable-rate middle estimate balancing arithmetic and geometric growth',
+      tab: 'population',
+      category: 'Forecast'
+    },
+    {
+      id: 'item_pop_logistic',
+      title: 'Logistic Curve & Decreasing Rate Projections',
+      description: 'S-curve saturation limit Ps for large metros & uneven Pakistan census normalization',
+      tab: 'population',
+      category: 'Forecast'
+    },
+    {
+      id: 'item_pop_fire',
+      title: 'Fire Demand & Peak Factors (Q = P × q)',
+      description: 'Kuichling fire flow (3.86√P_k) plus 1.4× monthly, 1.8× daily, and 2.7× hourly peaks',
+      tab: 'population',
+      category: 'Forecast'
+    },
     // Categories
     ...categories.map(c => ({
       id: `cat_${c.id}`,
@@ -180,6 +217,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
   const getTabIcon = (tab: ActiveTab) => {
     switch (tab) {
+      case 'population': return <Users className="w-4 h-4 text-sky-500" />;
       case 'demand': return <PieChart className="w-4 h-4 text-sky-500" />;
       case 'plant': return <Factory className="w-4 h-4 text-teal-500" />;
       case 'pump': return <Zap className="w-4 h-4 text-amber-500" />;

@@ -1,7 +1,7 @@
 import React from 'react';
-import { PieChart, Factory, Zap, GitBranch, BookOpen } from 'lucide-react';
+import { Users, PieChart, Factory, Zap, GitBranch, BookOpen } from 'lucide-react';
 
-export type ActiveTab = 'demand' | 'plant' | 'pump' | 'pipe' | 'ref';
+export type ActiveTab = 'population' | 'demand' | 'plant' | 'pump' | 'pipe' | 'ref';
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -15,6 +15,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   pipeAlertCount
 }) => {
   const tabs = [
+    { id: 'population' as ActiveTab, label: 'Forecast', icon: Users, subtitle: 'Population' },
     { id: 'demand' as ActiveTab, label: 'Demand', icon: PieChart, subtitle: 'Consumption' },
     { id: 'plant' as ActiveTab, label: 'Treatment', icon: Factory, subtitle: 'Plant Sizing' },
     { id: 'pump' as ActiveTab, label: 'Pump Duty', icon: Zap, subtitle: 'Hydraulics' },

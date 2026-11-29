@@ -1,5 +1,5 @@
 import { ProjectState } from '../types/engineering';
-import { DEFAULT_CATEGORIES } from './engineeringMath';
+import { DEFAULT_CATEGORIES, DEFAULT_POPULATION_ASSUMPTIONS } from './engineeringMath';
 
 const STORAGE_KEY = 'hydrodemand_active_project';
 const PROJECTS_LIST_KEY = 'hydrodemand_saved_projects';
@@ -32,19 +32,35 @@ export const INITIAL_PROJECT: ProjectState = {
     selectedDiameterMm: 200,
     peakFactor: 1.8
   },
+  populationAssumptions: DEFAULT_POPULATION_ASSUMPTIONS,
   activePresetId: 'kp_urban',
   unitPreference: 'metric'
 };
+
+const REMOVED_SLIDE_PRESETS = new Set([
+  'kp_example_town',
+  'textbook_1945',
+  'incremental_simple'
+]);
 
 export function loadSavedProject(): ProjectState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const savedPop = parsed.populationAssumptions;
+      const shouldMigratePop =
+        !savedPop || REMOVED_SLIDE_PRESETS.has(savedPop.presetId);
       return {
         ...INITIAL_PROJECT,
         ...parsed,
-        categories: parsed.categories?.length ? parsed.categories : DEFAULT_CATEGORIES
+        categories: parsed.categories?.length ? parsed.categories : DEFAULT_CATEGORIES,
+        populationAssumptions: shouldMigratePop
+          ? DEFAULT_POPULATION_ASSUMPTIONS
+          : {
+              ...DEFAULT_POPULATION_ASSUMPTIONS,
+              ...savedPop
+            }
       };
     }
   } catch (err) {
@@ -105,6 +121,10 @@ export function parseProjectFromJSON(jsonString: string): ProjectState {
   return {
     ...INITIAL_PROJECT,
     ...data,
+    populationAssumptions: {
+      ...DEFAULT_POPULATION_ASSUMPTIONS,
+      ...(data.populationAssumptions || {})
+    },
     id: data.id || `proj_${Date.now()}`,
     updatedAt: new Date().toISOString()
   };
