@@ -24,15 +24,21 @@ import {
   PopulationForecastResults,
   PopulationMethodId,
   CityGrowthProfile,
-  GeometricRateBasis
+  GeometricRateBasis,
+  GroundwaterAssumptions,
+  GroundwaterResults
 } from '../types/engineering';
 import { POPULATION_PRESETS } from '../utils/engineeringMath';
 import { PopulationD3Chart } from './PopulationD3Chart';
+import { GroundwaterDepletionPanel } from './GroundwaterDepletionPanel';
 
 interface PopulationModuleProps {
   assumptions: PopulationAssumptions;
   results: PopulationForecastResults;
+  groundwaterAssumptions: GroundwaterAssumptions;
+  groundwaterResults: GroundwaterResults;
   onUpdateAssumptions: (next: PopulationAssumptions) => void;
+  onUpdateGroundwaterAssumptions: (next: GroundwaterAssumptions) => void;
   onApplyToDemand: (forecastedPopulation: number, perCapitaLpcd: number, syncRate: boolean) => void;
   isDarkMode: boolean;
 }
@@ -58,7 +64,10 @@ const METHOD_ORDER: PopulationMethodId[] = [
 export const PopulationModule: React.FC<PopulationModuleProps> = ({
   assumptions,
   results,
+  groundwaterAssumptions,
+  groundwaterResults,
   onUpdateAssumptions,
+  onUpdateGroundwaterAssumptions,
   onApplyToDemand,
   isDarkMode
 }) => {
@@ -218,9 +227,9 @@ export const PopulationModule: React.FC<PopulationModuleProps> = ({
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
             <button
-              onClick={() => handleLoadPreset('pakistan_un_consensus')}
+              onClick={() => handleLoadPreset('hayatabad_overall_survey')}
               className="px-3 py-2.5 bg-white/10 hover:bg-white/20 text-slate-200 rounded-xl text-xs font-medium transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
-              title="Reset to Pakistan Consensus (UN / World Bank)"
+              title="Reset to Hayatabad Peshawar Overall Survey (Phases 1–7)"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset</span>
@@ -350,7 +359,7 @@ export const PopulationModule: React.FC<PopulationModuleProps> = ({
               <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-[11px] text-amber-800 dark:text-amber-300 flex items-start gap-2">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                 <span>
-                  Uneven census intervals detected (avg {results.avgIntervalYears.toFixed(1)} yrs). Increases and growth rates are automatically normalized to a per-year basis (Pakistan Census Rule).
+                  Uneven survey intervals detected (avg {results.avgIntervalYears.toFixed(1)} yrs). Increases and growth rates are automatically normalized to a per-year basis for Hayatabad PBS/PDA records.
                 </span>
               </div>
             )}
@@ -907,21 +916,31 @@ export const PopulationModule: React.FC<PopulationModuleProps> = ({
 
         <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-2.5 text-xs">
           <h4 className="font-extrabold text-slate-900 dark:text-white text-sm">
-            Pakistan & Design Period Engineering Notes
+            Hayatabad, Peshawar Survey &amp; Design Notes
           </h4>
           <ul className="space-y-2 text-slate-600 dark:text-slate-400 leading-relaxed">
             <li>
-              <strong className="text-slate-800 dark:text-slate-200">Under-estimation risk:</strong> Arithmetic method often under-designs young Pakistani towns, causing low tail-end pressure, intermittent supply, and negative-pressure contamination.
+              <strong className="text-slate-800 dark:text-slate-200">Phases 1–4 vs. Phases 5–7:</strong> Older UC-55 sectors (Phases 1–4) show near-linear infill suited to Arithmetic/Incremental curves, whereas UC-56 (Phases 5–7) exhibits rapid vertical and plot build-out.
             </li>
             <li>
-              <strong className="text-slate-800 dark:text-slate-200">Long-horizon check (25–30 yrs):</strong> Pure Geometric compounding can over-predict as fertility declines; cross-check with Incremental or Decreasing Rate.
+              <strong className="text-slate-800 dark:text-slate-200">Long-horizon check (2050):</strong> Pure Geometric compounding can over-predict once Hayatabad&apos;s ~22,500+ residential plots reach capacity; cross-check with Incremental Increase or Logistic S-Curve.
             </li>
             <li>
-              <strong className="text-slate-800 dark:text-slate-200">Logistic S-curve:</strong> {results.logisticParams.note}. Recommended for land-constrained metros such as Karachi and Lahore.
+              <strong className="text-slate-800 dark:text-slate-200">Logistic S-curve:</strong> {results.logisticParams.note}. Reflects PDA boundary constraints across ~3,300 acres of planned township land.
             </li>
           </ul>
         </div>
       </div>
+
+      {/* Groundwater Depletion & Aquifer Sustainability Tracker (Synced to Forecast Years) */}
+      <GroundwaterDepletionPanel
+        assumptions={groundwaterAssumptions}
+        results={groundwaterResults}
+        onUpdateAssumptions={onUpdateGroundwaterAssumptions}
+        baseYear={results.baseYear}
+        targetYear={results.targetYear}
+        isDarkMode={isDarkMode}
+      />
 
       {/* Live Google Search Grounding Panel */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
@@ -932,10 +951,10 @@ export const PopulationModule: React.FC<PopulationModuleProps> = ({
             </div>
             <div>
               <h3 className="font-extrabold text-slate-900 dark:text-white text-sm">
-                Live Census & Water Standard Lookup (Google Search Grounding)
+                Hayatabad Survey &amp; PDA Standard Lookup (Google Search Grounding)
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Verify recent UN, World Bank, PBS census figures, and municipal water standards via Gemini Search
+                Verify Hayatabad UC-55/UC-56 census figures, PDA tube wells, and municipal water demand benchmarks
               </p>
             </div>
           </div>
@@ -957,7 +976,7 @@ export const PopulationModule: React.FC<PopulationModuleProps> = ({
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search e.g. Pakistan 2026 UN population estimate or Peshawar WASA per capita LPCD standard..."
+              placeholder="Search e.g. Hayatabad Peshawar UC 55 UC 56 population or PDA tube wells capacity..."
               className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-sky-500"
             />
           </div>
@@ -982,10 +1001,10 @@ export const PopulationModule: React.FC<PopulationModuleProps> = ({
 
         <div className="flex flex-wrap gap-1.5">
           {[
-            'Pakistan 2025 2026 population UN World Bank estimate',
-            'Pakistan PBS 2023 census urban rural growth rate',
-            'Pakistan per capita water availability m3 2025 2026 scarcity',
-            'Municipal per capita water demand LPCD Pakistan WASA standard'
+            'Hayatabad Peshawar UC 55 UC 56 population census growth',
+            'Hayatabad Peshawar PDA tube wells water supply capacity LPCD',
+            'Hayatabad Industrial Estate Peshawar water demand acres units',
+            'Hayatabad Peshawar groundwater depth pumping head distribution pipes'
           ].map((presetQ, idx) => (
             <button
               key={idx}

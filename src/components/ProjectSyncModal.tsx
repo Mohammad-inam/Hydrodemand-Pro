@@ -160,7 +160,7 @@ export const ProjectSyncModal: React.FC<ProjectSyncModalProps> = ({
                 </h4>
                 <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   <UserCheck className="w-3.5 h-3.5 text-sky-500" />
-                  <span>Lead: <strong>{currentProject.engineerName || 'Mohammad Inam'}</strong></span>
+                  <span>Lead: <strong>{currentProject.engineerName || 'M. Inam & Group'}</strong></span>
                 </div>
               </div>
               <button
@@ -265,7 +265,7 @@ export const ProjectSyncModal: React.FC<ProjectSyncModalProps> = ({
             <form onSubmit={handleCreateNewProject} className="flex space-x-2">
               <input
                 type="text"
-                placeholder="e.g. Swat Valley Water Supply Project"
+                placeholder="e.g. Hayatabad Phase 6–7 Distribution Sector"
                 value={newProjectName}
                 onChange={e => setNewProjectName(e.target.value)}
                 className="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white"

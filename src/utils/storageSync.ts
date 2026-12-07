@@ -1,47 +1,69 @@
 import { ProjectState } from '../types/engineering';
-import { DEFAULT_CATEGORIES, DEFAULT_POPULATION_ASSUMPTIONS } from './engineeringMath';
+import {
+  DEFAULT_CATEGORIES,
+  DEFAULT_DISINFECTION_CONFIG,
+  DEFAULT_EXISTING_SUPPLY_ASSUMPTIONS,
+  DEFAULT_GROUNDWATER_ASSUMPTIONS,
+  DEFAULT_HOSPITAL_SHIFT_CONFIG,
+  DEFAULT_PLANT_ASSUMPTIONS,
+  DEFAULT_POPULATION_ASSUMPTIONS,
+  DEFAULT_RAW_WATER_QUALITY,
+  DEFAULT_SERVICE_STATION_ASSUMPTIONS,
+  DEFAULT_TARIFF_ASSUMPTIONS
+} from './engineeringMath';
 
 const STORAGE_KEY = 'hydrodemand_active_project';
 const PROJECTS_LIST_KEY = 'hydrodemand_saved_projects';
 
 export const INITIAL_PROJECT: ProjectState = {
-  id: 'proj_kp_urban_standard',
-  name: 'KP Urban Standard Master Project',
+  id: 'proj_hayatabad_peshawar_survey',
+  name: 'Hayatabad, Peshawar Water Distribution Survey',
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
-  engineerName: 'Mohammad Inam',
+  engineerName: 'M. Inam & Group',
   categories: DEFAULT_CATEGORIES,
-  lossPercentage: 20,
-  plantAssumptions: {
-    operatingHours: 10,
-    allowancePercent: 10,
-    recoveryPercent: 95
-  },
+  lossPercentage: 22,
+  hospitalShiftConfig: DEFAULT_HOSPITAL_SHIFT_CONFIG,
+  serviceStationAssumptions: DEFAULT_SERVICE_STATION_ASSUMPTIONS,
+  existingSupplyAssumptions: DEFAULT_EXISTING_SUPPLY_ASSUMPTIONS,
+  plantAssumptions: DEFAULT_PLANT_ASSUMPTIONS,
+  disinfectionConfig: DEFAULT_DISINFECTION_CONFIG,
+  tariffAssumptions: DEFAULT_TARIFF_ASSUMPTIONS,
+  groundwaterAssumptions: DEFAULT_GROUNDWATER_ASSUMPTIONS,
   pumpAssumptions: {
-    pumpHours: 16,
+    pumpHours: 12,
     flowAllowancePercent: 10,
-    tdh: 30,
-    efficiencyPercent: 70
+    tdh: 75,
+    efficiencyPercent: 72
   },
   pipeAssumptions: {
     flowBasis: 'peak',
-    customFlowLs: 155.53,
-    targetVelocity: 1.0,
-    pipeLengthM: 1000,
-    hazenWilliamsC: 130,
-    selectedDiameterMm: 200,
+    customFlowLs: 1425.35,
+    targetVelocity: 1.5,
+    pipeLengthM: 4500,
+    hazenWilliamsC: 140,
+    selectedDiameterMm: 1000,
     peakFactor: 1.8
   },
   populationAssumptions: DEFAULT_POPULATION_ASSUMPTIONS,
-  activePresetId: 'kp_urban',
+  activePresetId: 'hayatabad_survey_2026',
+  activeSectorId: 'all_hayatabad',
+  activeSectorScope: 'township',
+  activeSectorPlaceName: 'Overall Hayatabad Township (Phases 1–7 + HIE)',
   unitPreference: 'metric'
 };
 
-const REMOVED_SLIDE_PRESETS = new Set([
+const LEGACY_NON_HAYATABAD_PRESETS = new Set([
   'kp_example_town',
   'textbook_1945',
-  'incremental_simple'
+  'incremental_simple',
+  'pakistan_un_consensus',
+  'pakistan_macrotrends',
+  'pakistan_pbs_census',
+  'peshawar_district'
 ]);
+
+const LEGACY_DEFAULT_PROJECT_IDS = new Set(['proj_kp_urban_standard']);
 
 export function loadSavedProject(): ProjectState {
   try {
@@ -49,18 +71,60 @@ export function loadSavedProject(): ProjectState {
     if (raw) {
       const parsed = JSON.parse(raw);
       const savedPop = parsed.populationAssumptions;
-      const shouldMigratePop =
-        !savedPop || REMOVED_SLIDE_PRESETS.has(savedPop.presetId);
+      const isLegacyDefaultProject =
+        LEGACY_DEFAULT_PROJECT_IDS.has(parsed.id) ||
+        parsed.activePresetId === 'kp_urban' ||
+        !savedPop ||
+        LEGACY_NON_HAYATABAD_PRESETS.has(savedPop.presetId);
+
+      if (isLegacyDefaultProject) {
+        return INITIAL_PROJECT;
+      }
+
       return {
         ...INITIAL_PROJECT,
         ...parsed,
+        engineerName:
+          !parsed.engineerName || parsed.engineerName === 'Mohammad Inam'
+            ? 'M. Inam & Group'
+            : parsed.engineerName,
         categories: parsed.categories?.length ? parsed.categories : DEFAULT_CATEGORIES,
-        populationAssumptions: shouldMigratePop
-          ? DEFAULT_POPULATION_ASSUMPTIONS
-          : {
-              ...DEFAULT_POPULATION_ASSUMPTIONS,
-              ...savedPop
-            }
+        hospitalShiftConfig: {
+          ...DEFAULT_HOSPITAL_SHIFT_CONFIG,
+          ...(parsed.hospitalShiftConfig || {})
+        },
+        serviceStationAssumptions: {
+          ...DEFAULT_SERVICE_STATION_ASSUMPTIONS,
+          ...(parsed.serviceStationAssumptions || {})
+        },
+        existingSupplyAssumptions: {
+          ...DEFAULT_EXISTING_SUPPLY_ASSUMPTIONS,
+          ...(parsed.existingSupplyAssumptions || {})
+        },
+        plantAssumptions: {
+          ...DEFAULT_PLANT_ASSUMPTIONS,
+          ...(parsed.plantAssumptions || {}),
+          rawWaterQuality: {
+            ...DEFAULT_RAW_WATER_QUALITY,
+            ...(parsed.plantAssumptions?.rawWaterQuality || {})
+          }
+        },
+        disinfectionConfig: {
+          ...DEFAULT_DISINFECTION_CONFIG,
+          ...(parsed.disinfectionConfig || {})
+        },
+        tariffAssumptions: {
+          ...DEFAULT_TARIFF_ASSUMPTIONS,
+          ...(parsed.tariffAssumptions || {})
+        },
+        groundwaterAssumptions: {
+          ...DEFAULT_GROUNDWATER_ASSUMPTIONS,
+          ...(parsed.groundwaterAssumptions || {})
+        },
+        populationAssumptions: {
+          ...DEFAULT_POPULATION_ASSUMPTIONS,
+          ...savedPop
+        }
       };
     }
   } catch (err) {
@@ -95,7 +159,9 @@ export function getSavedProjectsList(): ProjectState[] {
   try {
     const raw = localStorage.getItem(PROJECTS_LIST_KEY);
     if (raw) {
-      return JSON.parse(raw);
+      const list = JSON.parse(raw) as ProjectState[];
+      const filtered = list.filter(p => !LEGACY_DEFAULT_PROJECT_IDS.has(p.id));
+      return filtered.length > 0 ? filtered : [INITIAL_PROJECT];
     }
   } catch (err) {
     console.error('Failed to read saved projects list:', err);
@@ -121,6 +187,38 @@ export function parseProjectFromJSON(jsonString: string): ProjectState {
   return {
     ...INITIAL_PROJECT,
     ...data,
+    hospitalShiftConfig: {
+      ...DEFAULT_HOSPITAL_SHIFT_CONFIG,
+      ...(data.hospitalShiftConfig || {})
+    },
+    serviceStationAssumptions: {
+      ...DEFAULT_SERVICE_STATION_ASSUMPTIONS,
+      ...(data.serviceStationAssumptions || {})
+    },
+    existingSupplyAssumptions: {
+      ...DEFAULT_EXISTING_SUPPLY_ASSUMPTIONS,
+      ...(data.existingSupplyAssumptions || {})
+    },
+    plantAssumptions: {
+      ...DEFAULT_PLANT_ASSUMPTIONS,
+      ...(data.plantAssumptions || {}),
+      rawWaterQuality: {
+        ...DEFAULT_RAW_WATER_QUALITY,
+        ...(data.plantAssumptions?.rawWaterQuality || {})
+      }
+    },
+    disinfectionConfig: {
+      ...DEFAULT_DISINFECTION_CONFIG,
+      ...(data.disinfectionConfig || {})
+    },
+    tariffAssumptions: {
+      ...DEFAULT_TARIFF_ASSUMPTIONS,
+      ...(data.tariffAssumptions || {})
+    },
+    groundwaterAssumptions: {
+      ...DEFAULT_GROUNDWATER_ASSUMPTIONS,
+      ...(data.groundwaterAssumptions || {})
+    },
     populationAssumptions: {
       ...DEFAULT_POPULATION_ASSUMPTIONS,
       ...(data.populationAssumptions || {})

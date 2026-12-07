@@ -25,7 +25,7 @@ export const PumpModule: React.FC<PumpModuleProps> = ({
   pumpResults,
   totalDailyM3
 }) => {
-  const [electricityTariff, setElectricityTariff] = useState<number>(0.15); // $ or PKR per kWh
+  const [electricityTariff, setElectricityTariff] = useState<number>(38); // PKR per kWh (PESCO commercial/municipal)
 
   const updateField = (field: keyof PumpAssumptions, value: number) => {
     onUpdatePumpAssumptions({
@@ -58,7 +58,7 @@ export const PumpModule: React.FC<PumpModuleProps> = ({
           </div>
         </div>
         <p className="text-xs text-slate-300 max-w-2xl">
-          Determines required delivery pump discharge (<strong>{pumpResults.flowLs.toFixed(2)} L/s</strong>), static & friction head lift (TDH), brake shaft power, and motor rating with standard 15% safety overload factor.
+          Determines Hayatabad, Peshawar total pumping discharge (<strong>{pumpResults.flowLs.toFixed(2)} L/s</strong> across deep tube wells &amp; OHR boosters), Total Dynamic Head (TDH), brake shaft power, and motor rating with 15% safety margin.
         </p>
       </div>
 
@@ -259,17 +259,17 @@ export const PumpModule: React.FC<PumpModuleProps> = ({
               </span>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="text-[11px] text-slate-400">Unit rate:</span>
+              <span className="text-[11px] text-slate-400">Tariff (PKR/kWh):</span>
               <input
                 type="number"
                 value={electricityTariff}
-                step="0.01"
-                min="0.01"
-                onChange={e => setElectricityTariff(parseFloat(e.target.value) || 0.15)}
+                step="1"
+                min="1"
+                onChange={e => setElectricityTariff(parseFloat(e.target.value) || 38)}
                 className="w-16 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-0.5 text-xs font-bold"
               />
               <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                ≈ ${dailyCost.toFixed(1)}/day (${(annualCost / 1000).toFixed(1)}k/yr)
+                ≈ PKR {Math.round(dailyCost).toLocaleString()}/day (PKR {(annualCost / 1_000_000).toFixed(2)}M/yr)
               </span>
             </div>
           </div>

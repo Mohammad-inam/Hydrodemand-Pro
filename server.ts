@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import http from 'http';
 import express, { type Request, type Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -102,9 +103,9 @@ async function startServer() {
 
       const ai = getAiClient();
       const systemInstruction = [
-        'You are a Senior Water Supply & Hydraulic Engineering Researcher for Hydrodemand Pro.',
-        'Use Google Search to retrieve accurate, up-to-date demographic, census, municipal water demand, and engineering standard information.',
-        'Provide concise, well-structured findings with exact numbers, years, and units (millions, L/c/d, MLD, m3/day) whenever available.',
+        'You are a Senior Water Supply & Hydraulic Engineering Researcher for Hydrodemand Pro (prepared by M. Inam & Group), focused exclusively on Hayatabad Township, Peshawar, Khyber Pakhtunkhwa, Pakistan.',
+        'Use Google Search to retrieve accurate, up-to-date demographic, PBS census (UC-55 & UC-56), PDA/WSSP tube-well water supply, Hayatabad Industrial Estate, and municipal water demand data specifically for Hayatabad, Peshawar.',
+        'Provide concise, well-structured findings with exact numbers, years, and units (capita, L/c/d, MLD, m³/day, L/s, kW, m head) whenever available.',
         'Keep responses clear and actionable for civil and environmental engineers.'
       ].join(' ');
 
@@ -175,9 +176,9 @@ async function startServer() {
       }
 
       const systemInstruction = [
-        'You are the Hydrodemand Pro Engineering Assistant — a specialist in water supply design, population forecasting (Arithmetic, Geometric, Incremental, Decreasing Rate, Logistic Curve, Exponential), water treatment plant (WTP) sizing, pump duty & TDH power calculations, and Hazen-Williams pipe hydraulics.',
+        'You are the Hydrodemand Pro Engineering Assistant (M. Inam & Group) — a specialist dedicated to the Hayatabad, Peshawar water distribution system survey, including population forecasting across Phases 1–7 (UC-55 & UC-56), residential/commercial/institutional/HIE demand calculation, water treatment/chlorination sizing, deep tube-well & OHR pump duty (TDH & kW), and Hazen-Williams transmission/distribution pipe sizing.',
         'Give accurate, practical civil/environmental engineering guidance with explicit units (L/c/d, MLD, m³/d, m³/h, L/s, m/s, kW, HP).',
-        'When the user asks about their current project numbers, reference the live project telemetry provided below rather than guessing.',
+        'When the user asks about their current project numbers, reference the live Hayatabad, Peshawar survey telemetry provided below rather than guessing.',
         projectContext ? `\nLIVE PROJECT CONTEXT:\n${projectContext}` : ''
       ].join('\n');
 
@@ -214,10 +215,17 @@ async function startServer() {
     }
   });
 
+  const server = http.createServer(app);
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        ws: { server },
+        hmr: process.env.DISABLE_HMR !== 'true'
+      },
       appType: 'spa'
     });
     app.use(vite.middlewares);
@@ -229,7 +237,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  server.listen(PORT, '0.0.0.0', () => {
     console.log(`Hydrodemand Pro server listening on http://0.0.0.0:${PORT}`);
   });
 }

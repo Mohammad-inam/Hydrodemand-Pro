@@ -75,7 +75,7 @@ export async function registerBiometricPasskey(): Promise<{ success: boolean; cr
         user: {
           id: userId,
           name: 'engineer@hydrodemand.pro',
-          displayName: 'Mohammad Inam (Lead Engineer)'
+          displayName: 'M. Inam & Group (Hydraulic Survey Team)'
         },
         pubKeyCredParams: [
           { alg: -7, type: 'public-key' },  // ES256

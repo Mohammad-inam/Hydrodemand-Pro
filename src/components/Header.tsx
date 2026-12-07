@@ -16,6 +16,7 @@ import {
   MessageSquare
 } from 'lucide-react';
 import { SyncStatus } from '../types/engineering';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   isDarkMode: boolean;
@@ -68,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             </div>
             <p className="text-[11px] font-semibold text-sky-600 dark:text-sky-400 flex items-center gap-1.5 mt-0.5 truncate">
-              <span>Made by Mohammad Inam</span>
+              <span>Made by M. Inam &amp; Group</span>
               <span className="hidden sm:inline text-slate-300 dark:text-slate-700">•</span>
               <span className="hidden sm:inline-block text-[10px] text-slate-500 dark:text-slate-400 font-normal">
                 {activePresetName}
@@ -106,6 +107,9 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             )}
           </button>
+
+          {/* Mobile / Desktop PWA Install Trigger */}
+          <PWAInstallButton />
 
           {/* Cloud Sync Status */}
           <button

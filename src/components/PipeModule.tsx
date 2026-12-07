@@ -50,7 +50,7 @@ export const PipeModule: React.FC<PipeModuleProps> = ({
           </div>
         </div>
         <p className="text-xs text-slate-300 max-w-2xl">
-          Verifies conveyance diameter, actual flow velocities, Hazen-Williams head loss, and surge pressure risk across transmission mains.
+          Calculates required conveyance diameter, flow velocity, and Hazen-Williams head loss for the Hayatabad, Peshawar water distribution trunk and sector mains.
         </p>
       </div>
 

@@ -11,11 +11,17 @@ import {
 } from 'lucide-react';
 import {
   DemandCategory,
+  DisinfectionResults,
+  ExistingConditionResults,
+  GroundwaterResults,
+  HospitalShiftResults,
   PlantResults,
   PumpResults,
   PipeResults,
   PopulationForecastResults,
-  ProjectState
+  ProjectState,
+  ServiceStationResults,
+  TariffResults
 } from '../types/engineering';
 
 interface ExportReportModalProps {
@@ -28,7 +34,13 @@ interface ExportReportModalProps {
   totalDailyMGD: number;
   lossLiters: number;
   lossPercentage: number;
+  existingResults: ExistingConditionResults;
+  hospitalResults: HospitalShiftResults;
+  serviceStationResults: ServiceStationResults;
   plantResults: PlantResults;
+  disinfectionResults: DisinfectionResults;
+  tariffResults: TariffResults;
+  groundwaterResults: GroundwaterResults;
   pumpResults: PumpResults;
   pipeResults: PipeResults;
   populationResults: PopulationForecastResults;
@@ -45,7 +57,13 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
   totalDailyMGD,
   lossLiters,
   lossPercentage,
+  existingResults,
+  hospitalResults,
+  serviceStationResults,
   plantResults,
+  disinfectionResults,
+  tariffResults,
+  groundwaterResults,
   pumpResults,
   pipeResults,
   populationResults,
@@ -60,12 +78,20 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
   };
 
   const handleCopy = () => {
-    const text = `HYDRODEMAND PRO - WATER DEMAND & ENGINEERING ASSESSMENT REPORT
+    const text = `HYDRODEMAND PRO - HAYATABAD, PESHAWAR WATER DISTRIBUTION SURVEY REPORT
 ============================================================
-Prepared by Lead Engineer: Mohammad Inam
+Prepared by: M. Inam & Group
 Project: ${project.name}
+Selected Zone / Sector: ${project.activeSectorPlaceName || 'Overall Hayatabad Township (Phases 1–7 + HIE)'} (${project.activeSectorScope || 'township'})
 Active Standard: ${activePresetName}
 Assessment Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}
+
+EXISTING CONDITION BASELINE (${project.existingSupplyAssumptions.distributionZoneCode})
+------------------------------------------------------------
+- Active / Standby Tube-Wells: ${project.existingSupplyAssumptions.activeTubewells} active / ${project.existingSupplyAssumptions.standbyTubewells} standby @ ${project.existingSupplyAssumptions.avgTubewellYieldM3h} m³/h (${project.existingSupplyAssumptions.currentSupplyHours} h/d)
+- Current Supply Output: ${existingResults.currentSupplyM3d.toFixed(1)} m³/d (${existingResults.supplyCoveragePercent.toFixed(1)}% of demand)
+- Net Water Balance: ${existingResults.deficitM3d >= 0 ? `${existingResults.deficitM3d.toFixed(1)} m³/d DEFICIT (${existingResults.deficitPercent.toFixed(1)}%)` : `${Math.abs(existingResults.deficitM3d).toFixed(1)} m³/d SURPLUS`}
+- OHR Storage: ${project.existingSupplyAssumptions.ohrCapacityM3.toLocaleString()} m³ (${project.existingSupplyAssumptions.ohrCount} tanks) · Residual Pressure ${project.existingSupplyAssumptions.residualPressureBar.toFixed(2)} bar
 
 0. POPULATION FORECAST (${project.populationAssumptions.cityName})
 ------------------------------------------------------------
@@ -75,20 +101,24 @@ Assessment Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeStr
 - Forecasted Avg Demand (${populationResults.futurePerCapitaLpcd.toFixed(1)} L/c/d): ${populationResults.selectedResult.avgDemandMld.toFixed(2)} MLD
 - Coincident Fire + Max Daily Flow: ${populationResults.selectedResult.firePlusMaxDailyM3s.toFixed(4)} m³/s
 
-1. TOTAL DAILY WATER CONSUMPTION
+1. TOTAL DAILY WATER CONSUMPTION & HOSPITAL / STATION SPLITS
 ------------------------------------------------------------
 - Base Daily Demand: ${(totalDailyLiters - lossLiters).toLocaleString()} L/d
 - Non-Revenue Water System Loss (${lossPercentage}%): ${Math.round(lossLiters).toLocaleString()} L/d
 - TOTAL DAILY DEMAND: ${Math.round(totalDailyLiters).toLocaleString()} Liters/day
 - Volumetric Equivalent: ${totalDailyM3.toFixed(2)} m³/day (${totalDailyMGD.toFixed(3)} MGD)
+- Hospital Day Shift (9 AM–5 PM): ${hospitalResults.dayShiftM3.toFixed(1)} m³/d (${hospitalResults.dayPeakHourlyM3h.toFixed(1)} m³/h peak)
+- Hospital After-Hours (5 PM–9 AM): ${hospitalResults.nightShiftM3.toFixed(1)} m³/d (${hospitalResults.nightHourlyM3h.toFixed(1)} m³/h) · Reserve Tank ${hospitalResults.recommendedRetentionTankM3.toFixed(0)} m³
+- Service Stations (${project.serviceStationAssumptions.stationCount} bays): Gross ${serviceStationResults.grossWashM3Day.toFixed(1)} m³/d · ${project.serviceStationAssumptions.reclamationPercent}% Reclaimed · Net Fresh ${serviceStationResults.netFreshWaterM3Day.toFixed(1)} m³/d (${project.serviceStationAssumptions.includeInMunicipalDemand ? 'Included in Municipal Totals' : 'Stand-Alone'}) · Booster ${serviceStationResults.boosterMotorKw.toFixed(1)} kW / DN ${serviceStationResults.recommendedFeedPipeMm} mm
 
-2. WATER TREATMENT PLANT (WTP) SIZING
+2. WATER TREATMENT PLANT (WTP) & DISINFECTION CHECK
 ------------------------------------------------------------
+- Active Treatment Mode: ${project.plantAssumptions.treatmentMode === 'without_treatment' ? 'Without Treatment (Direct Supply Evaluation)' : 'Optimized Treatment Design'}
 - Operating Hours: ${project.plantAssumptions.operatingHours} hours/day
 - Required Net Production: ${plantResults.netProdM3h.toFixed(1)} m³/h
 - Design Treatment Capacity (+${project.plantAssumptions.allowancePercent}%): ${plantResults.designCapM3h.toFixed(1)} m³/h
 - Raw-Water Intake (Recovery ${project.plantAssumptions.recoveryPercent}%): ${plantResults.rawIntakeM3h.toFixed(1)} m³/h
-- Daily Production: ${Math.round(plantResults.dailyProdM3d).toLocaleString()} m³/day
+- Disinfection Check: Dose ${project.disinfectionConfig.chlorineDoseMgL} mg/L · Actual CT ${disinfectionResults.actualCtMgMinL.toFixed(1)} vs Req ${disinfectionResults.requiredCtMgMinL.toFixed(1)} mg·min/L (${disinfectionResults.ctCompliant ? 'PASS' : 'FAIL'}) · Tail-End Residual ${disinfectionResults.tailEndResidualMgL.toFixed(2)} mg/L
 
 3. PUMP DUTY & HYDRAULIC POWER SIZING
 ------------------------------------------------------------
@@ -107,9 +137,14 @@ Assessment Date: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeStr
 - Hazen-Williams Head Loss: ${pipeResults.headLossM.toFixed(2)} m (${pipeResults.headLossBar.toFixed(2)} bar over ${project.pipeAssumptions.pipeLengthM}m)
 - Hydraulic Slope: ${pipeResults.hydraulicGradient.toFixed(2)} m/km
 
+5. GROUNDWATER SUSTAINABILITY & PDA/WSSP TARIFF BILLING
+------------------------------------------------------------
+- Aquifer Depth Projection: ${project.groundwaterAssumptions.currentWaterTableDepthM.toFixed(1)}m (${populationResults.baseYear}) -> ${groundwaterResults.targetYearDepthM.toFixed(1)}m (${populationResults.targetYear}) @ ${groundwaterResults.projectedAnnualDeclineMYear.toFixed(2)} m/yr (Safe Yield: ${Math.round(groundwaterResults.safeSustainableYieldM3d).toLocaleString()} m³/d)
+- Monthly Tariff Revenue: Billed PKR ${(tariffResults.monthlyBilledPkr / 1_000_000).toFixed(2)}M · Collected PKR ${(tariffResults.monthlyCollectedPkr / 1_000_000).toFixed(2)}M · O&M Recovery ${tariffResults.costRecoveryPercent.toFixed(1)}%
+
 Sign-off:
-Verified by: Mohammad Inam
-Hydraulic Engineering Division
+Verified by: M. Inam & Group
+Hydraulic Engineering Survey Group — Hayatabad, Peshawar
 ============================================================`;
 
     navigator.clipboard.writeText(text);
@@ -171,19 +206,55 @@ Hydraulic Engineering Division
                 </h1>
               </div>
               <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                Comprehensive Water Assessment & Hydraulic Calculation Report
+                Hayatabad, Peshawar Water Distribution &amp; Hydraulic Calculation Report
               </p>
             </div>
             <div className="text-left sm:text-right text-xs space-y-0.5">
               <p className="font-extrabold text-sky-700 dark:text-sky-400">
-                Lead Engineer: Mohammad Inam
+                Prepared by: M. Inam &amp; Group
               </p>
               <p className="text-slate-500 dark:text-slate-400">
                 Project: {project.name}
               </p>
+              <p className="text-slate-600 dark:text-slate-300 font-semibold">
+                Zone: {project.activeSectorPlaceName || 'Overall Hayatabad Township (Phases 1–7 + HIE)'}
+              </p>
               <p className="text-slate-400">
                 Standard: {activePresetName} • {new Date().toLocaleDateString()}
               </p>
+            </div>
+          </div>
+
+          {/* Existing Condition Baseline */}
+          <div className="space-y-2">
+            <h2 className="text-xs font-black uppercase tracking-wider text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-3 py-1 rounded-lg">
+              Existing Supply Infrastructure Baseline ({project.existingSupplyAssumptions.distributionZoneCode})
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-1 tabular-nums">
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] text-slate-400 block">Current Supply</span>
+                <strong className="text-slate-900 dark:text-white">{existingResults.currentSupplyM3d.toFixed(0)} m³/d</strong>
+              </div>
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] text-slate-400 block">Supply Gap</span>
+                <strong className={existingResults.deficitM3d > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600'}>
+                  {existingResults.deficitM3d > 0
+                    ? `-${existingResults.deficitM3d.toFixed(0)} m³/d`
+                    : `+${Math.abs(existingResults.deficitM3d).toFixed(0)} m³/d`}
+                </strong>
+              </div>
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] text-slate-400 block">Tube-Wells / Hours</span>
+                <strong className="text-slate-900 dark:text-white">
+                  {project.existingSupplyAssumptions.activeTubewells} active ({project.existingSupplyAssumptions.currentSupplyHours}h)
+                </strong>
+              </div>
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] text-slate-400 block">OHR / Pressure</span>
+                <strong className="text-slate-900 dark:text-white">
+                  {project.existingSupplyAssumptions.ohrCapacityM3.toLocaleString()} m³ · {project.existingSupplyAssumptions.residualPressureBar.toFixed(2)} bar
+                </strong>
+              </div>
             </div>
           </div>
 
@@ -221,9 +292,9 @@ Hydraulic Engineering Division
           {/* Section 1: Total Demand */}
           <div className="space-y-2">
             <h2 className="text-xs font-black uppercase tracking-wider text-sky-800 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-3 py-1 rounded-lg">
-              1. Total Daily Water Consumption Summary
+              1. Total Daily Water Consumption &amp; Special Sub-Modules
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs pt-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs pt-1 tabular-nums">
               <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
                 <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Daily Demand</span>
                 <span className="text-base font-black text-slate-900 dark:text-white">
@@ -241,6 +312,24 @@ Hydraulic Engineering Division
                 <span className="text-base font-black text-amber-600 dark:text-amber-400">
                   +{Math.round(lossLiters).toLocaleString()} L/d
                 </span>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1 tabular-nums">
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                  Hospital Split (9 AM–5 PM / After-Hours)
+                </span>
+                <strong className="text-slate-900 dark:text-white">
+                  {hospitalResults.dayShiftM3.toFixed(1)} m³ Day ({hospitalResults.dayPeakHourlyM3h.toFixed(1)} m³/h) · {hospitalResults.nightShiftM3.toFixed(1)} m³ Night
+                </strong>
+              </div>
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] font-bold text-slate-400 uppercase block">
+                  Service Stations ({project.serviceStationAssumptions.stationCount} bays · {project.serviceStationAssumptions.reclamationPercent}% reclaimed)
+                </span>
+                <strong className="text-cyan-700 dark:text-cyan-300">
+                  Net Fresh {serviceStationResults.netFreshWaterM3Day.toFixed(1)} m³/d · Booster {serviceStationResults.boosterMotorKw.toFixed(1)} kW
+                </strong>
               </div>
             </div>
           </div>
@@ -300,9 +389,9 @@ Hydraulic Engineering Division
           {/* Section 4: Pipe Reach */}
           <div className="space-y-2">
             <h2 className="text-xs font-black uppercase tracking-wider text-purple-800 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-3 py-1 rounded-lg">
-              4. Transmission Pipe Hydraulics & Friction Loss
+              4. Transmission Pipe Hydraulics &amp; Friction Loss
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-1">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-1 tabular-nums">
               <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
                 <span className="text-[10px] text-slate-400 block">Selected Diameter</span>
                 <strong className="text-slate-900 dark:text-white">DN {pipeResults.selectedDiameterMm} mm</strong>
@@ -324,6 +413,33 @@ Hydraulic Engineering Division
             </div>
           </div>
 
+          {/* Section 5: Disinfection, Groundwater & Tariff Sustainability */}
+          <div className="space-y-2">
+            <h2 className="text-xs font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-lg">
+              5. Disinfection CT, Aquifer Drawdown &amp; PDA/WSSP Tariff Recovery
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs pt-1 tabular-nums">
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] text-slate-400 block">Disinfection Check</span>
+                <strong className="text-slate-900 dark:text-white">
+                  CT {disinfectionResults.actualCtMgMinL.toFixed(1)} · Tail {disinfectionResults.tailEndResidualMgL.toFixed(2)} mg/L
+                </strong>
+              </div>
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] text-slate-400 block">Aquifer Depth ({populationResults.targetYear})</span>
+                <strong className="text-rose-600 dark:text-rose-400">
+                  {groundwaterResults.targetYearDepthM.toFixed(1)} m ({groundwaterResults.projectedAnnualDeclineMYear.toFixed(2)} m/yr)
+                </strong>
+              </div>
+              <div className="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="text-[10px] text-slate-400 block">Monthly Collection / Recovery</span>
+                <strong className="text-emerald-700 dark:text-emerald-300">
+                  PKR {(tariffResults.monthlyCollectedPkr / 1_000_000).toFixed(2)}M ({tariffResults.costRecoveryPercent.toFixed(0)}%)
+                </strong>
+              </div>
+            </div>
+          </div>
+
           {/* Signature Footer */}
           <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex justify-between items-end">
             <div className="text-[11px] text-slate-400">
@@ -332,10 +448,10 @@ Hydraulic Engineering Division
             </div>
             <div className="text-right">
               <div className="font-serif italic text-base text-slate-800 dark:text-slate-200 underline decoration-sky-500">
-                Mohammad Inam
+                M. Inam &amp; Group
               </div>
               <p className="text-[10px] font-bold text-slate-500 uppercase mt-0.5">
-                Principal Hydraulic Engineer
+                Hydraulic Survey Team · Hayatabad, Peshawar
               </p>
             </div>
           </div>

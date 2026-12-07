@@ -137,7 +137,7 @@ export const PresetManagerModal: React.FC<PresetManagerModalProps> = ({
             <form onSubmit={handleCustomSubmit} className="flex space-x-2">
               <input
                 type="text"
-                placeholder="e.g. Peshawar Phase II Custom Standard"
+                placeholder="e.g. Hayatabad Phase 6 Custom Standard"
                 value={customName}
                 onChange={e => setCustomName(e.target.value)}
                 className="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white"

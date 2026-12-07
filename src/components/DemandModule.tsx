@@ -31,15 +31,34 @@ import {
   Building,
   Landmark,
   Trees,
-  Factory
+  Factory,
+  Sun,
+  Moon,
+  Car,
+  ArrowRight,
+  Clock,
+  Droplets
 } from 'lucide-react';
-import { DemandCategory } from '../types/engineering';
+import {
+  DemandCategory,
+  HospitalShiftConfig,
+  HospitalShiftResults,
+  ServiceStationAssumptions,
+  ServiceStationResults
+} from '../types/engineering';
+import { ActiveTab } from './Navbar';
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, Title);
 
 interface DemandModuleProps {
   categories: DemandCategory[];
   lossPercentage: number;
+  hospitalShiftConfig: HospitalShiftConfig;
+  hospitalResults: HospitalShiftResults;
+  onUpdateHospitalShiftConfig: (next: HospitalShiftConfig) => void;
+  serviceStationAssumptions: ServiceStationAssumptions;
+  serviceStationResults: ServiceStationResults;
+  onNavigateTab: (tab: ActiveTab) => void;
   onUpdateCategoryQty: (index: number, val: number) => void;
   onUpdateCategoryRate: (index: number, val: number) => void;
   onUpdateLossPercentage: (val: number) => void;
@@ -76,6 +95,12 @@ const getCategoryIcon = (iconName: string) => {
 export const DemandModule: React.FC<DemandModuleProps> = ({
   categories,
   lossPercentage,
+  hospitalShiftConfig,
+  hospitalResults,
+  onUpdateHospitalShiftConfig,
+  serviceStationAssumptions,
+  serviceStationResults,
+  onNavigateTab,
   onUpdateCategoryQty,
   onUpdateCategoryRate,
   onUpdateLossPercentage,
@@ -100,6 +125,10 @@ export const DemandModule: React.FC<DemandModuleProps> = ({
   const [newCatQty, setNewCatQty] = useState(100);
   const [newCatRate, setNewCatRate] = useState(150);
 
+  const includeServiceStations =
+    serviceStationAssumptions.includeInMunicipalDemand &&
+    serviceStationResults.netFreshWaterLitersDay > 0;
+
   // Filtered categories
   const filteredCategories = categories.filter(c =>
     c.name.toLowerCase().includes(categoryFilter.toLowerCase()) ||
@@ -107,9 +136,28 @@ export const DemandModule: React.FC<DemandModuleProps> = ({
   );
 
   // Prepare chart data
-  const chartLabels = [...categories.map(c => c.name), 'System Loss Allowance'];
-  const chartDataValues = [...categories.map(c => c.subtotalLiters || 0), lossLiters];
-  const chartColors = [...categories.map(c => c.color), isDarkMode ? '#64748b' : '#475569'];
+  const chartLabels = [
+    ...categories.map(c => c.name),
+    ...(includeServiceStations ? ['Service Stations (Net Fresh Makeup)'] : []),
+    'System Loss Allowance'
+  ];
+  const chartDataValues = [
+    ...categories.map(c => c.subtotalLiters || 0),
+    ...(includeServiceStations ? [serviceStationResults.netFreshWaterLitersDay] : []),
+    lossLiters
+  ];
+  const chartColors = [
+    ...categories.map(c => c.color),
+    ...(includeServiceStations ? ['#06b6d4'] : []),
+    isDarkMode ? '#64748b' : '#475569'
+  ];
+
+  const handleHospitalField = (field: keyof HospitalShiftConfig, value: number) => {
+    onUpdateHospitalShiftConfig({
+      ...hospitalShiftConfig,
+      [field]: value
+    });
+  };
 
   const doughnutData = {
     labels: chartLabels,
@@ -170,7 +218,7 @@ export const DemandModule: React.FC<DemandModuleProps> = ({
               </span>
             </h2>
             <p className="text-xs text-slate-300 mt-1 max-w-xl">
-              Standardized baseline consumption rates for municipal design, water treatment capacity, and transmission main hydraulics.
+              Hayatabad, Peshawar Phases 1–7 overall field survey demand breakdown for treatment sizing, tube-well pumping duty, and water distribution mains.
             </p>
           </div>
           <div className="flex items-center space-x-2 self-stretch sm:self-auto">
@@ -196,13 +244,15 @@ export const DemandModule: React.FC<DemandModuleProps> = ({
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
           <div className="flex items-center space-x-2.5">
-            <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+            <div className="w-8 h-8 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+              <Droplets className="w-4 h-4" />
+            </div>
             <div>
               <h3 className="font-extrabold text-slate-900 dark:text-white text-base">
                 Total Daily Water Demand
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Summed base consumption plus distribution loss factor
+                Summed base consumption{includeServiceStations ? ' + Service Stations net fresh' : ''} plus distribution loss factor
               </p>
             </div>
           </div>
@@ -220,7 +270,7 @@ export const DemandModule: React.FC<DemandModuleProps> = ({
             <span className="text-[11px] font-bold text-sky-800 dark:text-sky-300 uppercase tracking-wider block mb-1">
               Daily Consumption (Liters)
             </span>
-            <div className="text-2xl sm:text-3xl font-black text-sky-950 dark:text-sky-100 tracking-tight">
+            <div className="text-2xl sm:text-3xl font-black text-sky-950 dark:text-sky-100 tracking-tight tabular-nums">
               {Math.round(totalDailyLiters).toLocaleString()}
             </div>
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
@@ -232,7 +282,7 @@ export const DemandModule: React.FC<DemandModuleProps> = ({
             <span className="text-[11px] font-bold text-teal-800 dark:text-teal-300 uppercase tracking-wider block mb-1">
               Volumetric Equivalent (m³)
             </span>
-            <div className="text-2xl sm:text-3xl font-black text-teal-900 dark:text-teal-100 tracking-tight">
+            <div className="text-2xl sm:text-3xl font-black text-teal-900 dark:text-teal-100 tracking-tight tabular-nums">
               {totalDailyM3.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
@@ -244,7 +294,7 @@ export const DemandModule: React.FC<DemandModuleProps> = ({
             <span className="text-[11px] font-bold text-purple-800 dark:text-purple-300 uppercase tracking-wider block mb-1">
               US Municipal Equivalent
             </span>
-            <div className="text-2xl sm:text-3xl font-black text-purple-900 dark:text-purple-100 tracking-tight">
+            <div className="text-2xl sm:text-3xl font-black text-purple-900 dark:text-purple-100 tracking-tight tabular-nums">
               {totalDailyMGD.toFixed(3)}
             </div>
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 block">
@@ -406,6 +456,26 @@ export const DemandModule: React.FC<DemandModuleProps> = ({
               );
             })}
 
+            {/* Service Stations (Net Fresh Makeup) row when coupled */}
+            {includeServiceStations && (
+              <div className="flex items-center justify-between py-1.5 px-2 rounded-xl bg-cyan-50/80 dark:bg-cyan-950/30 text-xs border border-cyan-200/70 dark:border-cyan-900/50 font-semibold">
+                <div className="flex items-center space-x-2.5 min-w-0 pr-2">
+                  <span className="w-3 h-3 rounded-full bg-cyan-500 flex-shrink-0"></span>
+                  <span className="text-cyan-900 dark:text-cyan-200 truncate">
+                    Service Stations Net Fresh ({serviceStationAssumptions.stationCount} bays · {serviceStationAssumptions.reclamationPercent}% reclaimed)
+                  </span>
+                </div>
+                <div className="flex items-center space-x-3 flex-shrink-0 tabular-nums">
+                  <span className="font-mono font-bold text-cyan-950 dark:text-cyan-100">
+                    {serviceStationResults.netFreshWaterM3Day.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/d
+                  </span>
+                  <span className="text-cyan-700 dark:text-cyan-400 w-12 text-right">
+                    {totalDailyLiters > 0 ? ((serviceStationResults.netFreshWaterLitersDay / totalDailyLiters) * 100).toFixed(1) : '0'}%
+                  </span>
+                </div>
+              </div>
+            )}
+
             {/* System Loss row */}
             <div className="flex items-center justify-between py-1.5 px-2 rounded-xl bg-amber-500/10 dark:bg-amber-950/30 text-xs border border-amber-200/50 dark:border-amber-900/40 font-bold">
               <div className="flex items-center space-x-2.5 min-w-0 pr-2">
@@ -414,7 +484,7 @@ export const DemandModule: React.FC<DemandModuleProps> = ({
                   System Loss Allowance ({lossPercentage}%)
                 </span>
               </div>
-              <div className="flex items-center space-x-3 flex-shrink-0">
+              <div className="flex items-center space-x-3 flex-shrink-0 tabular-nums">
                 <span className="font-mono font-bold text-amber-950 dark:text-amber-200">
                   {(lossLiters / 1000).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/d
                 </span>
@@ -425,6 +495,257 @@ export const DemandModule: React.FC<DemandModuleProps> = ({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Hospital Requirements (Time-Split 9:00 AM - 5:00 PM & After-Hours) */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <Clock className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">
+                Hospital Water Requirements — Time-Split (9:00 AM–5:00 PM &amp; After-Hours)
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                HMC, NWGH, RMI &amp; IKD operational shift split synced directly with Hospitals demand category ({Math.round(hospitalResults.compositeRatePerBed)} L/bed/d composite)
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 text-xs font-extrabold text-rose-700 dark:text-rose-300 tabular-nums">
+              {hospitalResults.totalDailyM3.toFixed(1)} m³/d Total
+            </span>
+          </div>
+        </div>
+
+        {/* Two-Shift Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Day Shift 9 AM - 5 PM */}
+          <div className="rounded-2xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sun className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <span className="font-extrabold text-xs sm:text-sm text-amber-950 dark:text-amber-200">
+                  Peak Outpatient / Day Shift (9:00 AM – 5:00 PM)
+                </span>
+              </div>
+              <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 tabular-nums">
+                {hospitalShiftConfig.dayShiftHours}h · {hospitalResults.daySharePercent.toFixed(1)}%
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <label className="text-[10px] font-bold text-amber-900/80 dark:text-amber-300/80 uppercase block mb-1">
+                  Active Beds
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="10"
+                  value={hospitalShiftConfig.totalBeds}
+                  onChange={e => handleHospitalField('totalBeds', Math.max(0, parseFloat(e.target.value) || 0))}
+                  className="w-full bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-800 rounded-lg px-2.5 py-1.5 font-bold text-slate-900 dark:text-white tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-bold text-amber-900/80 dark:text-amber-300/80 uppercase block mb-1">
+                  Day Rate (L/bed)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="5"
+                  value={hospitalShiftConfig.dayOutpatientPerBedRate}
+                  onChange={e =>
+                    handleHospitalField('dayOutpatientPerBedRate', Math.max(0, parseFloat(e.target.value) || 0))
+                  }
+                  className="w-full bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-800 rounded-lg px-2.5 py-1.5 font-bold text-slate-900 dark:text-white tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-bold text-amber-900/80 dark:text-amber-300/80 uppercase block mb-1">
+                  OPD Visits / Day
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="100"
+                  value={hospitalShiftConfig.outpatientVisitsPerDay}
+                  onChange={e =>
+                    handleHospitalField('outpatientVisitsPerDay', Math.max(0, parseFloat(e.target.value) || 0))
+                  }
+                  className="w-full bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-800 rounded-lg px-2.5 py-1.5 font-bold text-slate-900 dark:text-white tabular-nums"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-amber-200/70 dark:border-amber-900/40 text-xs">
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">OPD Rate</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="5"
+                  value={hospitalShiftConfig.outpatientRateLPerVisit}
+                  onChange={e =>
+                    handleHospitalField('outpatientRateLPerVisit', Math.max(0, parseFloat(e.target.value) || 0))
+                  }
+                  className="w-20 mt-0.5 bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-800 rounded px-2 py-0.5 text-[11px] font-bold text-slate-900 dark:text-white tabular-nums"
+                />
+                <span className="text-[10px] text-slate-400 ml-1">L/visit</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Shift Volume</span>
+                <strong className="text-sm font-black text-amber-900 dark:text-amber-200 tabular-nums">
+                  {hospitalResults.dayShiftM3.toFixed(1)} m³
+                </strong>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Peak Hourly Rate</span>
+                <strong className="text-sm font-black text-rose-700 dark:text-rose-300 tabular-nums">
+                  {hospitalResults.dayPeakHourlyM3h.toFixed(2)} m³/h
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          {/* After-Hours Shift 5 PM - 9 AM */}
+          <div className="rounded-2xl border border-indigo-200/80 dark:border-indigo-900/50 bg-indigo-50/50 dark:bg-indigo-950/20 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Moon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <span className="font-extrabold text-xs sm:text-sm text-indigo-950 dark:text-indigo-200">
+                  After-Hours / Inpatient Shift (5:00 PM – 9:00 AM)
+                </span>
+              </div>
+              <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-900 dark:text-indigo-200 tabular-nums">
+                {hospitalShiftConfig.nightShiftHours}h · {hospitalResults.nightSharePercent.toFixed(1)}%
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label className="text-[10px] font-bold text-indigo-900/80 dark:text-indigo-300/80 uppercase block mb-1">
+                  After-Hours Ward Rate (L/bed)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="5"
+                  value={hospitalShiftConfig.nightInpatientPerBedRate}
+                  onChange={e =>
+                    handleHospitalField('nightInpatientPerBedRate', Math.max(0, parseFloat(e.target.value) || 0))
+                  }
+                  className="w-full bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-800 rounded-lg px-2.5 py-1.5 font-bold text-slate-900 dark:text-white tabular-nums"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-bold text-indigo-900/80 dark:text-indigo-300/80 uppercase block mb-1">
+                  Emergency Storage Retention (h)
+                </label>
+                <input
+                  type="number"
+                  min="4"
+                  max="72"
+                  step="4"
+                  value={hospitalShiftConfig.emergencyRetentionHours}
+                  onChange={e =>
+                    handleHospitalField(
+                      'emergencyRetentionHours',
+                      Math.max(4, parseFloat(e.target.value) || 24)
+                    )
+                  }
+                  className="w-full bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-800 rounded-lg px-2.5 py-1.5 font-bold text-slate-900 dark:text-white tabular-nums"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-indigo-200/70 dark:border-indigo-900/40 text-xs">
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Night Volume</span>
+                <strong className="text-sm font-black text-indigo-900 dark:text-indigo-200 tabular-nums">
+                  {hospitalResults.nightShiftM3.toFixed(1)} m³
+                </strong>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Overnight Flow</span>
+                <strong className="text-sm font-black text-indigo-700 dark:text-indigo-300 tabular-nums">
+                  {hospitalResults.nightHourlyM3h.toFixed(2)} m³/h
+                </strong>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Hospital Reserve</span>
+                <strong className="text-sm font-black text-emerald-700 dark:text-emerald-300 tabular-nums">
+                  {hospitalResults.recommendedRetentionTankM3.toFixed(0)} m³
+                </strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Visual Shift Proportion Bar */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+            <span>
+              Day Peak ({hospitalResults.dayPeakHourlyM3h.toFixed(1)} m³/h) vs. After-Hours ({hospitalResults.nightHourlyM3h.toFixed(1)} m³/h)
+            </span>
+            <span>
+              Day/Night Hourly Peak Ratio: <strong>{hospitalResults.peakToNightFlowRatio.toFixed(2)}×</strong>
+            </span>
+          </div>
+          <div className="h-2.5 w-full rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800 flex">
+            <div
+              className="bg-amber-500 h-full transition-all"
+              style={{ width: `${Math.min(100, hospitalResults.daySharePercent)}%` }}
+            />
+            <div
+              className="bg-indigo-500 h-full transition-all"
+              style={{ width: `${Math.min(100, hospitalResults.nightSharePercent)}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Vehicle Service Stations (Separated from Commercial) Quick Link Card */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+            <Car className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
+                Car Wash &amp; Vehicle Service Stations (Separated Module)
+              </h3>
+              <span
+                className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
+                  serviceStationAssumptions.includeInMunicipalDemand
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                {serviceStationAssumptions.includeInMunicipalDemand
+                  ? 'Coupled to Municipal Demand'
+                  : 'Stand-Alone Sizing Only'}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+              {serviceStationAssumptions.stationCount} service stations · Gross {serviceStationResults.grossWashM3Day.toFixed(1)} m³/d · {serviceStationAssumptions.reclamationPercent}% reclaimed · <strong>Net Fresh {serviceStationResults.netFreshWaterM3Day.toFixed(1)} m³/d</strong> · Storage {serviceStationResults.dedicatedStorageM3.toFixed(1)} m³
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onNavigateTab('stations')}
+          className="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer shrink-0 transition"
+        >
+          <span>Open Service Stations Design</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
       </div>
 
       {/* Demand Categories Editor Grid */}

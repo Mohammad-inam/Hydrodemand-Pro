@@ -8,7 +8,11 @@ import {
   Zap,
   GitBranch,
   BookOpen,
-  ArrowRight
+  ArrowRight,
+  MapPin,
+  Activity,
+  Car,
+  Receipt
 } from 'lucide-react';
 import { ActiveTab } from './Navbar';
 import { DemandCategory } from '../types/engineering';
@@ -19,7 +23,18 @@ interface SearchItem {
   title: string;
   description: string;
   tab: ActiveTab;
-  category: 'Forecast' | 'Demand' | 'Treatment' | 'Pump' | 'Pipe' | 'Reference' | 'Standard';
+  category:
+    | 'Map'
+    | 'Existing'
+    | 'Forecast'
+    | 'Demand'
+    | 'Stations'
+    | 'Treatment'
+    | 'Pump'
+    | 'Pipe'
+    | 'Billing'
+    | 'Reference'
+    | 'Standard';
 }
 
 interface GlobalSearchModalProps {
@@ -50,32 +65,46 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
   // Build searchable catalog
   const catalog: SearchItem[] = [
+    {
+      id: 'item_hayatabad_map',
+      title: 'Hayatabad Sector Map & Overlay Layers (Phases 1–7 & HIE)',
+      description: 'Switch between Sector Boundaries, Distribution Zones, and Demand vs. Supply Heat overlays',
+      tab: 'map',
+      category: 'Map'
+    },
+    {
+      id: 'item_existing_condition',
+      title: 'Existing Condition, Tube-Well Yields & Deficit Dashboard',
+      description: 'Baseline PDA tube-well yields, supply hours, OHR storage, residual pressure & 24h deficit curve',
+      tab: 'existing',
+      category: 'Existing'
+    },
     // Population forecasting items
     {
       id: 'item_pop_geometric',
       title: 'Geometric Increase Method (Pₙ = P₀(1 + r)ⁿ)',
-      description: 'Compound population projection for young, fast-growing Pakistani cities',
+      description: 'Compound population projection for fast-expanding Hayatabad Phases 5–7 (UC-56)',
       tab: 'population',
       category: 'Forecast'
     },
     {
       id: 'item_pop_arithmetic',
       title: 'Arithmetic Increase Method (Pₙ = P₀ + n·x̄)',
-      description: 'Linear numerical increase projection for old, stable towns',
+      description: 'Linear numerical increase projection for established Hayatabad Phases 1–4 (UC-55)',
       tab: 'population',
       category: 'Forecast'
     },
     {
       id: 'item_pop_incremental',
       title: 'Incremental Increase Method (Pₙ = P₀ + n·x̄ + ½n(n+1)·ȳ)',
-      description: 'Variable-rate middle estimate balancing arithmetic and geometric growth',
+      description: 'Recommended middle-bound estimate for overall Hayatabad Township (Phases 1–7)',
       tab: 'population',
       category: 'Forecast'
     },
     {
       id: 'item_pop_logistic',
       title: 'Logistic Curve & Decreasing Rate Projections',
-      description: 'S-curve saturation limit Ps for large metros & uneven Pakistan census normalization',
+      description: 'S-curve saturation limit Ps (~3,300 acres PDA boundary) & uneven census normalization',
       tab: 'population',
       category: 'Forecast'
     },
@@ -109,6 +138,20 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       tab: 'demand',
       category: 'Demand'
     },
+    {
+      id: 'item_hospital_shift_split',
+      title: 'Hospital Requirements Time-Split (9:00 AM–5:00 PM & After-Hours)',
+      description: 'Peak outpatient 9–5 shift vs. overnight inpatient ward water demand for HMC, NWGH, RMI & IKD',
+      tab: 'demand',
+      category: 'Demand'
+    },
+    {
+      id: 'item_service_stations',
+      title: 'Vehicle Service Stations & Car Wash Design Module',
+      description: 'Dedicated high-pressure wash demand, greywater reclamation %, dual-tank storage & booster sizing',
+      tab: 'stations',
+      category: 'Stations'
+    },
     // Plant items
     {
       id: 'item_plant_operating_hours',
@@ -130,6 +173,34 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       description: 'Gross intake from river or borewell with filter backwash recovery factor',
       tab: 'plant',
       category: 'Treatment'
+    },
+    {
+      id: 'item_treatment_mode_toggle',
+      title: 'Without Treatment vs. Optimized Treatment Design',
+      description: 'Screen raw borehole quality against WHO/PEPA limits or auto-size sedimentation, filtration & softening',
+      tab: 'plant',
+      category: 'Treatment'
+    },
+    {
+      id: 'item_disinfection_ct',
+      title: 'Disinfection Checks (CT Value & 0.2–0.5 mg/L Residual)',
+      description: 'Chlorine dosing (mg/L), baffled T10 CT verification, and distribution tail-end residual protection',
+      tab: 'plant',
+      category: 'Treatment'
+    },
+    {
+      id: 'item_groundwater_depletion',
+      title: 'Groundwater Depletion & Safe Extraction Tracker',
+      description: 'Water table decline (m/yr), safe aquifer recharge yield, and drawdown curve across forecast years',
+      tab: 'population',
+      category: 'Forecast'
+    },
+    {
+      id: 'item_billing_tariff',
+      title: 'Consumer Billing & PDA/WSSP Water Tariff Estimator',
+      description: 'Hayatabad plot slabs (5 Marla–2 Kanal+), commercial/hospital/HIE tariffs, and revenue recovery',
+      tab: 'billing',
+      category: 'Billing'
     },
     // Pump items
     {
@@ -217,11 +288,15 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
   const getTabIcon = (tab: ActiveTab) => {
     switch (tab) {
+      case 'map': return <MapPin className="w-4 h-4 text-cyan-500" />;
+      case 'existing': return <Activity className="w-4 h-4 text-rose-500" />;
       case 'population': return <Users className="w-4 h-4 text-sky-500" />;
       case 'demand': return <PieChart className="w-4 h-4 text-sky-500" />;
+      case 'stations': return <Car className="w-4 h-4 text-emerald-500" />;
       case 'plant': return <Factory className="w-4 h-4 text-teal-500" />;
       case 'pump': return <Zap className="w-4 h-4 text-amber-500" />;
       case 'pipe': return <GitBranch className="w-4 h-4 text-purple-500" />;
+      case 'billing': return <Receipt className="w-4 h-4 text-emerald-600" />;
       case 'ref': return <BookOpen className="w-4 h-4 text-indigo-500" />;
     }
   };

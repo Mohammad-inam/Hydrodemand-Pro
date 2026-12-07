@@ -53,21 +53,21 @@ const MODE_OPTIONS: {
 
 const STARTER_PROMPTS: { label: string; prompt: string; mode: ChatTaskMode }[] = [
   {
-    label: 'Review my active forecast & demand',
+    label: 'Review Hayatabad survey forecast & hydraulics',
     prompt:
-      'Review my current population forecast, water demand (MLD), treatment capacity, pump rating, and pipe velocity. Highlight any design risks or optimizations.',
+      'Review our active Hayatabad, Peshawar population forecast, total daily demand (MLD), treatment/chlorination capacity, deep tube-well pump duty (TDH/kW), and main pipe velocity. Highlight any optimization or sizing risks.',
     mode: 'deep'
   },
   {
-    label: 'Search latest Pakistan population data',
+    label: 'Search Hayatabad Peshawar water & census data',
     prompt:
-      'Search for the latest Pakistan population estimates (2025–2026 UN/World Bank and PBS census growth rate) and compare with our current forecast.',
+      'Search for the latest Hayatabad, Peshawar demographic (UC-55 & UC-56), PDA tube-well supply capacity, and Hayatabad Industrial Estate water demand benchmarks and compare with our survey.',
     mode: 'search'
   },
   {
-    label: 'Quick peak factor & fire flow formula check',
+    label: 'Quick peak factor & tube-well formula check',
     prompt:
-      'Summarize the standard monthly, daily, and hourly peak factors plus Kuichling fire demand formula in concise bullet points.',
+      'Summarize the standard monthly, daily, and hourly peak factors plus Kuichling fire demand and Hazen-Williams head loss formulas in concise bullet points.',
     mode: 'fast'
   }
 ];

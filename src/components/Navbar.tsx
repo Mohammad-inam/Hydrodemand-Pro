@@ -1,7 +1,28 @@
 import React from 'react';
-import { Users, PieChart, Factory, Zap, GitBranch, BookOpen } from 'lucide-react';
+import {
+  Activity,
+  BookOpen,
+  Car,
+  Factory,
+  GitBranch,
+  MapPin,
+  PieChart,
+  Receipt,
+  Users,
+  Zap
+} from 'lucide-react';
 
-export type ActiveTab = 'population' | 'demand' | 'plant' | 'pump' | 'pipe' | 'ref';
+export type ActiveTab =
+  | 'map'
+  | 'existing'
+  | 'population'
+  | 'demand'
+  | 'stations'
+  | 'plant'
+  | 'pump'
+  | 'pipe'
+  | 'billing'
+  | 'ref';
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -15,11 +36,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   pipeAlertCount
 }) => {
   const tabs = [
+    { id: 'map' as ActiveTab, label: 'Sector Map', icon: MapPin, subtitle: 'Hayatabad GIS' },
+    { id: 'existing' as ActiveTab, label: 'Existing', icon: Activity, subtitle: 'Supply & Deficit' },
     { id: 'population' as ActiveTab, label: 'Forecast', icon: Users, subtitle: 'Population' },
     { id: 'demand' as ActiveTab, label: 'Demand', icon: PieChart, subtitle: 'Consumption' },
+    { id: 'stations' as ActiveTab, label: 'Stations', icon: Car, subtitle: 'Car Wash' },
     { id: 'plant' as ActiveTab, label: 'Treatment', icon: Factory, subtitle: 'Plant Sizing' },
     { id: 'pump' as ActiveTab, label: 'Pump Duty', icon: Zap, subtitle: 'Hydraulics' },
     { id: 'pipe' as ActiveTab, label: 'Pipe Reach', icon: GitBranch, subtitle: 'Sizing & Loss', badge: pipeAlertCount > 0 ? pipeAlertCount : null },
+    { id: 'billing' as ActiveTab, label: 'Billing', icon: Receipt, subtitle: 'Tariff PKR' },
     { id: 'ref' as ActiveTab, label: 'Reference', icon: BookOpen, subtitle: 'Conversions' }
   ];
 
@@ -33,7 +58,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 min-w-[105px] sm:min-w-[130px] py-2 px-2.5 sm:px-3 rounded-xl flex items-center justify-center space-x-2 transition-all duration-200 cursor-pointer relative ${
+              className={`shrink-0 min-w-[92px] sm:min-w-[104px] py-2 px-2.5 sm:px-3 rounded-xl flex items-center justify-center space-x-1.5 transition-all duration-200 cursor-pointer relative whitespace-nowrap ${
                 isActive
                   ? 'bg-gradient-to-r from-sky-500 to-teal-500 text-white font-bold shadow-md shadow-sky-500/20 scale-[1.01]'
                   : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 font-medium'
@@ -41,7 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} />
               <div className="text-left min-w-0">
-                <span className="text-xs sm:text-sm leading-tight block truncate font-semibold">
+                <span className="text-xs sm:text-sm leading-tight block whitespace-nowrap font-semibold">
                   {tab.label}
                 </span>
               </div>

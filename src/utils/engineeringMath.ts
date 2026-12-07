@@ -11,77 +11,93 @@ import {
   PopulationForecastResults,
   PopulationMethodId,
   CensusIntervalRow,
-  MethodForecastResult
+  MethodForecastResult,
+  HospitalShiftConfig,
+  HospitalShiftResults,
+  ServiceStationAssumptions,
+  ServiceStationResults,
+  ExistingSupplyAssumptions,
+  ExistingConditionResults,
+  RawWaterQualityParams,
+  TreatmentAnalysisResults,
+  DisinfectionConfig,
+  DisinfectionResults,
+  TariffAssumptions,
+  TariffResults,
+  GroundwaterAssumptions,
+  GroundwaterResults,
+  WaterQualityEvaluationRow,
+  TreatmentProcessUnit
 } from '../types/engineering';
 
 export const DEFAULT_CATEGORIES: DemandCategory[] = [
-  { id: 'residential', name: 'Residential (Urban, Full Plumbing)', unit: 'CAPITA', defaultRate: 225, qty: 5000, rate: 1200, icon: 'Home', color: '#0284c7' },
-  { id: 'highrises', name: 'High Rises', unit: 'CAPITA', defaultRate: 200, qty: 5200, rate: 1000, icon: 'Building2', color: '#0369a1' },
-  { id: 'offices', name: 'Offices & Commercial Staff', unit: 'STAFF', defaultRate: 67.5, qty: 1200, rate: 100, icon: 'Briefcase', color: '#64748b' },
-  { id: 'commercial', name: 'Commercial Facilities', unit: 'PERSONS', defaultRate: 150, qty: 902.5, rate: 150, icon: 'Store', color: '#0d9488' },
-  { id: 'education', name: 'Educational Institutions', unit: 'PUPILS', defaultRate: 100, qty: 1600, rate: 100, icon: 'GraduationCap', color: '#0ea5e9' },
-  { id: 'hospitals', name: 'Hospitals & Healthcare', unit: 'BEDS', defaultRate: 250, qty: 890, rate: 250, icon: 'Building', color: '#38bdf8' },
-  { id: 'mosques', name: 'Mosques & Religious Places', unit: 'PERSONS', defaultRate: 50, qty: 30000, rate: 50, icon: 'Landmark', color: '#0f766e' },
-  { id: 'parks', name: 'Parks & Public Gardens', unit: 'HA', defaultRate: 230, qty: 1, rate: 230, icon: 'Trees', color: '#6366f1' },
-  { id: 'industrial', name: 'Industrial Zones', unit: 'HA', defaultRate: 300, qty: 1000, rate: 300, icon: 'Factory', color: '#14b8a6' }
+  { id: 'residential', name: 'Residential Plots & Houses (Phases 1–7)', unit: 'CAPITA', defaultRate: 200, qty: 194500, rate: 200, icon: 'Home', color: '#0284c7' },
+  { id: 'highrises', name: 'High-Rise Flats & Hostels (Phases 5–7)', unit: 'CAPITA', defaultRate: 180, qty: 18000, rate: 180, icon: 'Building2', color: '#0369a1' },
+  { id: 'offices', name: 'PDA & Govt Offices (Phase 5 Admin Zone)', unit: 'STAFF', defaultRate: 65, qty: 8500, rate: 65, icon: 'Briefcase', color: '#64748b' },
+  { id: 'commercial', name: 'Commercial Markaz & Plazas (Excl. Service Stations)', unit: 'PERSONS', defaultRate: 100, qty: 28000, rate: 100, icon: 'Store', color: '#0d9488' },
+  { id: 'education', name: 'Universities & Schools (KMU, CUSIT, INU, PMS)', unit: 'PUPILS', defaultRate: 60, qty: 42000, rate: 60, icon: 'GraduationCap', color: '#0ea5e9' },
+  { id: 'hospitals', name: 'Hospitals (HMC, NWGH, RMI, IKD — 9–5 + After-Hours)', unit: 'BEDS', defaultRate: 350.6, qty: 2850, rate: 350.6, icon: 'Building', color: '#38bdf8' },
+  { id: 'mosques', name: 'Zarghuni & Sector Jamia Mosques', unit: 'PERSONS', defaultRate: 40, qty: 45000, rate: 40, icon: 'Landmark', color: '#0f766e' },
+  { id: 'parks', name: 'Parks & Green Belts (Shalman & Tatara)', unit: 'HA', defaultRate: 25000, qty: 48, rate: 25000, icon: 'Trees', color: '#6366f1' },
+  { id: 'industrial', name: 'Hayatabad Industrial Estate (HIE · 351 Ha)', unit: 'HA', defaultRate: 12000, qty: 351, rate: 12000, icon: 'Factory', color: '#14b8a6' }
 ];
 
 export const PRESET_STANDARDS: PresetStandard[] = [
   {
-    id: 'kp_urban',
-    name: 'KP Urban Standard 2026',
-    description: 'Khyber Pakhtunkhwa Urban & Metropolitan master plan baseline standard',
-    authority: 'Government of KP / Peshawar Development Authority',
+    id: 'hayatabad_survey_2026',
+    name: 'Hayatabad Peshawar Survey Baseline (2026)',
+    description: 'Overall PDA field survey across Phases 1–7, HMC/NWGH medical cluster, KMU/CUSIT campuses, and Hayatabad Industrial Estate',
+    authority: 'Peshawar Development Authority (PDA) · Water & Sanitation Wing',
     rates: {
-      residential: 1200,
-      highrises: 1000,
-      offices: 100,
-      commercial: 150,
-      education: 100,
-      hospitals: 250,
-      mosques: 50,
-      parks: 230,
-      industrial: 300
-    }
-  },
-  {
-    id: 'who_standard',
-    name: 'WHO International Minimum Standard',
-    description: 'World Health Organization humanitarian & basic urban benchmark',
-    authority: 'WHO / UNICEF Joint Monitoring Programme',
-    rates: {
-      residential: 150,
-      highrises: 150,
-      offices: 45,
-      commercial: 50,
-      education: 45,
-      hospitals: 200,
-      mosques: 25,
-      parks: 100,
-      industrial: 150
-    }
-  },
-  {
-    id: 'asce_awwa',
-    name: 'ASCE / AWWA High Demand Benchmark',
-    description: 'American Water Works Association standard suburban municipal distribution',
-    authority: 'AWWA M32 Manual of Water Supply Practices',
-    rates: {
-      residential: 350,
-      highrises: 300,
-      offices: 80,
-      commercial: 180,
-      education: 120,
-      hospitals: 380,
+      residential: 200,
+      highrises: 180,
+      offices: 65,
+      commercial: 100,
+      education: 60,
+      hospitals: 300,
       mosques: 40,
-      parks: 350,
-      industrial: 450
+      parks: 25000,
+      industrial: 12000
+    }
+  },
+  {
+    id: 'hayatabad_phase1_5_rehab',
+    name: 'Hayatabad Phases 1–5 High-Demand Criterion',
+    description: 'Established residential & institutional zones (UC-55 & Phase 5) calibrated for summer peak demand & garden irrigation',
+    authority: 'PDA / WSSP Hayatabad Distribution Rehabilitation Study',
+    rates: {
+      residential: 225,
+      highrises: 200,
+      offices: 75,
+      commercial: 120,
+      education: 75,
+      hospitals: 350,
+      mosques: 45,
+      parks: 30000,
+      industrial: 14000
+    }
+  },
+  {
+    id: 'hayatabad_conservation_2050',
+    name: 'Hayatabad 2050 Metered Conservation Target',
+    description: 'Aquifer-protection & smart tube-well metered allocation for Phases 6–7 expansion and 2050 master plan horizon',
+    authority: 'PDA Master Plan · Groundwater Conservation Benchmark',
+    rates: {
+      residential: 175,
+      highrises: 160,
+      offices: 55,
+      commercial: 85,
+      education: 50,
+      hospitals: 280,
+      mosques: 35,
+      parks: 18000,
+      industrial: 10000
     }
   }
 ];
 
 export const STANDARD_PIPE_DIAMETERS = [
-  50, 75, 90, 110, 160, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000
+  50, 75, 90, 110, 160, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1200
 ];
 
 export const PIPE_MATERIAL_C_VALUES = [
@@ -93,7 +109,11 @@ export const PIPE_MATERIAL_C_VALUES = [
 ];
 
 // Calculation Functions
-export function calculateDemandTotals(categories: DemandCategory[], lossPercent: number) {
+export function calculateDemandTotals(
+  categories: DemandCategory[],
+  lossPercent: number,
+  extraServiceStationLiters = 0
+) {
   let baseLiters = 0;
   const detailedCategories = categories.map(cat => {
     const subtotal = (cat.qty || 0) * (cat.rate || 0);
@@ -105,14 +125,15 @@ export function calculateDemandTotals(categories: DemandCategory[], lossPercent:
     };
   });
 
-  const lossLiters = baseLiters * (lossPercent / 100);
-  const totalDailyLiters = baseLiters + lossLiters;
+  const combinedBaseLiters = baseLiters + Math.max(0, extraServiceStationLiters);
+  const lossLiters = combinedBaseLiters * (lossPercent / 100);
+  const totalDailyLiters = combinedBaseLiters + lossLiters;
   const totalDailyM3 = totalDailyLiters / 1000;
   const totalDailyMGD = totalDailyM3 * 0.000264172; // US MGD
 
   return {
     categories: detailedCategories,
-    baseLiters,
+    baseLiters: combinedBaseLiters,
     lossLiters,
     totalDailyLiters,
     totalDailyM3,
@@ -234,134 +255,92 @@ export interface PopulationPresetDataset {
 
 export const POPULATION_PRESETS: PopulationPresetDataset[] = [
   {
-    id: 'pakistan_un_consensus',
-    name: 'Pakistan Consensus (UN / World Bank)',
-    subtitle: '1980–2026 series (259.30M in 2026) · Target 2050',
-    source: 'UN / World Bank / Worldometer Consensus Series',
+    id: 'hayatabad_overall_survey',
+    name: 'Hayatabad Peshawar Overall Survey (Phases 1–7)',
+    subtitle: 'UC-55 Hayatabad-I + UC-56 Hayatabad-II · 1981–2026 Survey → 2050',
+    source: 'PDA Master Plan, PBS Census (UC-55/56) & 2026 Field Survey',
     assumptions: {
-      presetId: 'pakistan_un_consensus',
-      cityName: 'Pakistan (UN / World Bank Consensus)',
-      cityProfile: 'young_fast',
+      presetId: 'hayatabad_overall_survey',
+      cityName: 'Hayatabad, Peshawar (Phases 1–7)',
+      cityProfile: 'medium',
       censusRecords: [
-        { id: 'pk_un_1980', year: 1980, population: 80620000 },
-        { id: 'pk_un_1985', year: 1985, population: 97120000 },
-        { id: 'pk_un_1990', year: 1990, population: 115410000 },
-        { id: 'pk_un_1995', year: 1995, population: 133120000 },
-        { id: 'pk_un_2000', year: 2000, population: 154370000 },
-        { id: 'pk_un_2005', year: 2005, population: 174370000 },
-        { id: 'pk_un_2010', year: 2010, population: 199240000 },
-        { id: 'pk_un_2015', year: 2015, population: 217290000 },
-        { id: 'pk_un_2020', year: 2020, population: 235000000 },
-        { id: 'pk_un_2025', year: 2025, population: 255220000 },
-        { id: 'pk_un_2026', year: 2026, population: 259300000 }
-      ],
-      targetYear: 2050,
-      intermediateYear: 2035,
-      selectedMethod: 'geometric',
-      geometricBasis: 'cagr',
-      manualAnnualRatePercent: 2.55,
-      exponentialKg: 0.0255,
-      saturationPopulation: 480000000,
-      perCapitaDemandLpcd: 200,
-      applyWcGrowth: false,
-      wcGrowthRatioPercent: 10,
-      fireDurationHours: 10,
-      normalizeUnevenYears: true
-    }
-  },
-  {
-    id: 'pakistan_macrotrends',
-    name: 'Pakistan Consensus (Macrotrends + UN)',
-    subtitle: '1980–2026 Macrotrends 2010–2020 + WB/UN 2025–2026',
-    source: 'Macrotrends (1980–2020) & World Bank / UN (2025–2026)',
-    assumptions: {
-      presetId: 'pakistan_macrotrends',
-      cityName: 'Pakistan (Macrotrends / UN Consensus)',
-      cityProfile: 'young_fast',
-      censusRecords: [
-        { id: 'pk_mt_1980', year: 1980, population: 80620000 },
-        { id: 'pk_mt_1985', year: 1985, population: 97120000 },
-        { id: 'pk_mt_1990', year: 1990, population: 115410000 },
-        { id: 'pk_mt_1995', year: 1995, population: 133120000 },
-        { id: 'pk_mt_2000', year: 2000, population: 154370000 },
-        { id: 'pk_mt_2005', year: 2005, population: 174370000 },
-        { id: 'pk_mt_2010', year: 2010, population: 194450000 },
-        { id: 'pk_mt_2015', year: 2015, population: 210970000 },
-        { id: 'pk_mt_2020', year: 2020, population: 227200000 },
-        { id: 'pk_mt_2025', year: 2025, population: 255220000 },
-        { id: 'pk_mt_2026', year: 2026, population: 259300000 }
-      ],
-      targetYear: 2050,
-      intermediateYear: 2035,
-      selectedMethod: 'geometric',
-      geometricBasis: 'cagr',
-      manualAnnualRatePercent: 2.55,
-      exponentialKg: 0.0255,
-      saturationPopulation: 480000000,
-      perCapitaDemandLpcd: 200,
-      applyWcGrowth: false,
-      wcGrowthRatioPercent: 10,
-      fireDurationHours: 10,
-      normalizeUnevenYears: true
-    }
-  },
-  {
-    id: 'pakistan_pbs_census',
-    name: 'Pakistan PBS Census (1951–2023)',
-    subtitle: 'Official uneven census intervals · Auto per-year normalization',
-    source: 'Pakistan Bureau of Statistics (PBS 7th Census 2023)',
-    assumptions: {
-      presetId: 'pakistan_pbs_census',
-      cityName: 'Pakistan Official Census',
-      cityProfile: 'young_fast',
-      censusRecords: [
-        { id: 'pk1', year: 1951, population: 33740000 },
-        { id: 'pk2', year: 1961, population: 42880000 },
-        { id: 'pk3', year: 1972, population: 65310000 },
-        { id: 'pk4', year: 1981, population: 84250000 },
-        { id: 'pk5', year: 1998, population: 132350000 },
-        { id: 'pk6', year: 2017, population: 207680000 },
-        { id: 'pk7', year: 2023, population: 241490000 }
-      ],
-      targetYear: 2050,
-      intermediateYear: 2035,
-      selectedMethod: 'geometric',
-      geometricBasis: 'cagr',
-      manualAnnualRatePercent: 2.55,
-      exponentialKg: 0.0255,
-      saturationPopulation: 480000000,
-      perCapitaDemandLpcd: 180,
-      applyWcGrowth: false,
-      wcGrowthRatioPercent: 10,
-      fireDurationHours: 10,
-      normalizeUnevenYears: true
-    }
-  },
-  {
-    id: 'peshawar_district',
-    name: 'Peshawar District (PBS Trend)',
-    subtitle: 'Fast-growing KP urban hub (1951–2023)',
-    source: 'Pakistan Bureau of Statistics Census Series',
-    assumptions: {
-      presetId: 'peshawar_district',
-      cityName: 'Peshawar District',
-      cityProfile: 'young_fast',
-      censusRecords: [
-        { id: 'ps1', year: 1951, population: 391000 },
-        { id: 'ps2', year: 1961, population: 523000 },
-        { id: 'ps3', year: 1972, population: 807000 },
-        { id: 'ps4', year: 1981, population: 1113000 },
-        { id: 'ps5', year: 1998, population: 2027000 },
-        { id: 'ps6', year: 2017, population: 4332000 },
-        { id: 'ps7', year: 2023, population: 4759000 }
+        { id: 'hy_1981', year: 1981, population: 12500 },
+        { id: 'hy_1990', year: 1990, population: 42000 },
+        { id: 'hy_1998', year: 1998, population: 85400 },
+        { id: 'hy_2005', year: 2005, population: 118500 },
+        { id: 'hy_2017', year: 2017, population: 159129 },
+        { id: 'hy_2023', year: 2023, population: 192800 },
+        { id: 'hy_2026', year: 2026, population: 212500 }
       ],
       targetYear: 2050,
       intermediateYear: 2035,
       selectedMethod: 'incremental',
       geometricBasis: 'cagr',
-      manualAnnualRatePercent: 3.67,
-      exponentialKg: 0.036,
-      saturationPopulation: 12000000,
+      manualAnnualRatePercent: 3.15,
+      exponentialKg: 0.031,
+      saturationPopulation: 450000,
+      perCapitaDemandLpcd: 200,
+      applyWcGrowth: false,
+      wcGrowthRatioPercent: 10,
+      fireDurationHours: 10,
+      normalizeUnevenYears: true
+    }
+  },
+  {
+    id: 'hayatabad_uc55_phase1_4',
+    name: 'Hayatabad-I (UC-55 · Phases 1–4)',
+    subtitle: 'Established core phases (98,048 in 2017 → 121,000 in 2026)',
+    source: 'PBS UC-55 Record & PDA Phases 1–4 Survey',
+    assumptions: {
+      presetId: 'hayatabad_uc55_phase1_4',
+      cityName: 'Hayatabad-I (UC-55, Phases 1–4)',
+      cityProfile: 'old_stable',
+      censusRecords: [
+        { id: 'hy1_1981', year: 1981, population: 12500 },
+        { id: 'hy1_1990', year: 1990, population: 34000 },
+        { id: 'hy1_1998', year: 1998, population: 58200 },
+        { id: 'hy1_2005', year: 2005, population: 78000 },
+        { id: 'hy1_2017', year: 2017, population: 98048 },
+        { id: 'hy1_2023', year: 2023, population: 112400 },
+        { id: 'hy1_2026', year: 2026, population: 121000 }
+      ],
+      targetYear: 2050,
+      intermediateYear: 2035,
+      selectedMethod: 'arithmetic',
+      geometricBasis: 'cagr',
+      manualAnnualRatePercent: 2.35,
+      exponentialKg: 0.023,
+      saturationPopulation: 185000,
+      perCapitaDemandLpcd: 200,
+      applyWcGrowth: false,
+      wcGrowthRatioPercent: 10,
+      fireDurationHours: 10,
+      normalizeUnevenYears: true
+    }
+  },
+  {
+    id: 'hayatabad_uc56_phase5_7',
+    name: 'Hayatabad-II (UC-56 · Phases 5–7)',
+    subtitle: 'Expanding western sectors (61,081 in 2017 → 91,500 in 2026)',
+    source: 'PBS UC-56 Record & PDA Phases 5–7 Survey',
+    assumptions: {
+      presetId: 'hayatabad_uc56_phase5_7',
+      cityName: 'Hayatabad-II (UC-56, Phases 5–7)',
+      cityProfile: 'young_fast',
+      censusRecords: [
+        { id: 'hy2_1998', year: 1998, population: 27200 },
+        { id: 'hy2_2005', year: 2005, population: 40500 },
+        { id: 'hy2_2017', year: 2017, population: 61081 },
+        { id: 'hy2_2023', year: 2023, population: 80400 },
+        { id: 'hy2_2026', year: 2026, population: 91500 }
+      ],
+      targetYear: 2050,
+      intermediateYear: 2035,
+      selectedMethod: 'geometric',
+      geometricBasis: 'cagr',
+      manualAnnualRatePercent: 4.1,
+      exponentialKg: 0.04,
+      saturationPopulation: 265000,
       perCapitaDemandLpcd: 200,
       applyWcGrowth: true,
       wcGrowthRatioPercent: 10,
@@ -685,42 +664,42 @@ export function calculatePopulationForecast(
       shortLabel: 'Arithmetic',
       formula: 'Pₙ = P₀ + n · x̄',
       substitutedFormula: `${Math.round(basePopulation).toLocaleString()} + ${horizonPeriods.toFixed(useAnnualBasis ? 0 : 1)} × ${Math.round(avgIncreaseX).toLocaleString()}`,
-      bestFor: 'Old, stable, well-settled cities with constant numerical additions (lowest bound)'
+      bestFor: 'Built-up Hayatabad Phases 1–4 sectors with steady residential plot infilling (lowest bound)'
     },
     geometric: {
       label: 'Geometric Increase Method',
       shortLabel: 'Geometric',
       formula: 'Pₙ = P₀ · (1 + r)ⁿ',
       substitutedFormula: `${Math.round(basePopulation).toLocaleString()} × (1 + ${(effectiveGeometricPeriodRate * 100).toFixed(2)}%)^${horizonPeriods.toFixed(useAnnualBasis ? 0 : 1)}`,
-      bestFor: 'Young, fast-expanding towns & most Pakistani cities (highest compound bound)'
+      bestFor: 'Fast-expanding western Hayatabad Phases 6–7 & new high-rise corridors (upper compound bound)'
     },
     incremental: {
       label: 'Incremental Increase Method',
       shortLabel: 'Incremental',
       formula: 'Pₙ = P₀ + n·x̄ + ½n(n+1)·ȳ',
       substitutedFormula: `${Math.round(basePopulation).toLocaleString()} + ${horizonPeriods.toFixed(useAnnualBasis ? 0 : 1)}(${Math.round(avgIncreaseX).toLocaleString()}) + ½n(n+1)(${Math.round(avgIncrementalY).toLocaleString()})`,
-      bestFor: 'Average, medium-sized cities with accelerating/variable growth (middle estimate)'
+      bestFor: 'Overall Hayatabad Township (Phases 1–7) balancing mature core & active Phase 6–7 growth'
     },
     decreasing: {
       label: 'Decreasing Rate of Growth',
       shortLabel: 'Decreasing Rate',
       formula: 'Pₖ = Pₖ₋₁ · (1 + rₗₐₛₜ − k·d̄)',
       substitutedFormula: `r₀ = ${(lastObservedPeriodRate * 100).toFixed(2)}%, avg drop d̄ = ${(Math.max(0, avgRateDecreaseD) * 100).toFixed(2)}%/${periodUnit === 'years' ? 'yr' : 'dec'}`,
-      bestFor: 'Maturing cities nearing saturation where fertility & percentage rate taper off'
+      bestFor: 'Maturing Hayatabad phases as plot occupancy approaches PDA master plan density'
     },
     logistic: {
       label: 'Logistic Curve (S-Curve)',
       shortLabel: 'Logistic',
       formula: 'P(t) = Pₛ / (1 + m · e^(−k·t))',
       substitutedFormula: `Pₛ = ${Math.round(logisticPs).toLocaleString()}, m = ${logisticM.toFixed(2)}, k = ${logisticK.toFixed(4)}/yr`,
-      bestFor: 'Long-term large metros (Karachi, Lahore) constrained by land & density saturation'
+      bestFor: 'Land-bounded Hayatabad (~3,300 acres / 22,500+ plots) constrained by PDA plot capacity'
     },
     exponential: {
       label: 'Continuous Exponential Growth',
       shortLabel: 'Exponential',
       formula: 'P_f = P₀ · e^(K_g · Δt)',
       substitutedFormula: `${Math.round(basePopulation).toLocaleString()} × e^(${(assumptions.exponentialKg || 0.036).toFixed(3)} × ${horizonYears})`,
-      bestFor: 'Continuous-time compounding models and coincident fire-flow design checks'
+      bestFor: 'Continuous-time upper sensitivity & coincident fire-flow trunk verification'
     }
   };
 
@@ -761,29 +740,29 @@ export function calculatePopulationForecast(
   }
 
   // Recommendation engine based on city growth profile and design horizon
-  let recommendedMethod: PopulationMethodId = 'geometric';
+  let recommendedMethod: PopulationMethodId = 'incremental';
   let recommendationReason =
-    'Young, expanding town profile: compound geometric growth captures rural-urban migration and steady growth rates.';
+    'Hayatabad Township combines built-up Phases 1–4 with vertical densification and Phase 6–7 completion: Incremental Increase avoids under- or over-design.';
 
   if (assumptions.cityProfile === 'old_stable') {
     recommendedMethod = 'arithmetic';
     recommendationReason =
-      'Old, well-settled city profile: arithmetic increase reflects steady numerical additions near core stability.';
-  } else if (assumptions.cityProfile === 'medium') {
-    recommendedMethod = 'incremental';
+      'Established Phases 1–4 (UC-55) profile: arithmetic increase reflects steady plot infill and stable core occupancy.';
+  } else if (assumptions.cityProfile === 'young_fast') {
+    recommendedMethod = 'geometric';
     recommendationReason =
-      'Medium-sized city profile: incremental increase balances arithmetic and geometric bounds cleanly.';
+      'Fast-expanding Phases 5–7 (UC-56) profile: compound geometric growth captures rapid new construction and vertical housing.';
   } else if (assumptions.cityProfile === 'metro_saturated') {
     recommendedMethod = 'logistic';
     recommendationReason =
-      'Large metro with land/density constraints: logistic S-curve prevents unrealistic runaway compounding.';
+      'Land-constrained PDA plot boundary: logistic S-curve caps growth realistically near township saturation Ps.';
   } else if (horizonYears >= 25) {
     recommendedMethod = 'incremental';
     recommendationReason =
-      'For 25–30 year horizons in Pakistan, cross-check Geometric with Incremental or Decreasing Rate to avoid over-design.';
+      'For 25+ year horizons in Hayatabad, Peshawar, Incremental Increase balances mature Phases 1–5 against active Phases 6–7 expansion.';
   }
 
-  const selectedResult = methods[assumptions.selectedMethod] || methods.geometric;
+  const selectedResult = methods[assumptions.selectedMethod] || methods.incremental;
 
   return {
     baseYear,
@@ -817,3 +796,792 @@ export function calculatePopulationForecast(
     selectedResult
   };
 }
+
+export const DEFAULT_HOSPITAL_SHIFT_CONFIG: HospitalShiftConfig = {
+  totalBeds: 2850,
+  dayShiftHours: 8,
+  dayOutpatientPerBedRate: 185,
+  outpatientVisitsPerDay: 6500,
+  outpatientRateLPerVisit: 20,
+  nightShiftHours: 16,
+  nightInpatientPerBedRate: 120,
+  emergencyRetentionHours: 24
+};
+
+export function calculateHospitalShifts(config: HospitalShiftConfig): HospitalShiftResults {
+  const beds = Math.max(0, config.totalBeds || 0);
+  const dayHours = Math.max(1, config.dayShiftHours || 8);
+  const nightHours = Math.max(1, config.nightShiftHours || 16);
+
+  const dayShiftLiters =
+    beds * Math.max(0, config.dayOutpatientPerBedRate || 0) +
+    Math.max(0, config.outpatientVisitsPerDay || 0) *
+      Math.max(0, config.outpatientRateLPerVisit || 0);
+  const nightShiftLiters = beds * Math.max(0, config.nightInpatientPerBedRate || 0);
+
+  const totalDailyLiters = dayShiftLiters + nightShiftLiters;
+  const dayShiftM3 = dayShiftLiters / 1000;
+  const nightShiftM3 = nightShiftLiters / 1000;
+  const totalDailyM3 = totalDailyLiters / 1000;
+
+  const dayPeakHourlyM3h = dayShiftM3 / dayHours;
+  const nightHourlyM3h = nightShiftM3 / nightHours;
+  const compositeRatePerBed = beds > 0 ? totalDailyLiters / beds : 0;
+
+  const daySharePercent = totalDailyLiters > 0 ? (dayShiftLiters / totalDailyLiters) * 100 : 0;
+  const nightSharePercent = totalDailyLiters > 0 ? (nightShiftLiters / totalDailyLiters) * 100 : 0;
+  const peakToNightFlowRatio = nightHourlyM3h > 0 ? dayPeakHourlyM3h / nightHourlyM3h : 0;
+  const recommendedRetentionTankM3 =
+    totalDailyM3 * (Math.max(4, config.emergencyRetentionHours || 24) / 24);
+
+  return {
+    dayShiftLiters,
+    dayShiftM3,
+    dayPeakHourlyM3h,
+    nightShiftLiters,
+    nightShiftM3,
+    nightHourlyM3h,
+    totalDailyLiters,
+    totalDailyM3,
+    compositeRatePerBed,
+    daySharePercent,
+    nightSharePercent,
+    peakToNightFlowRatio,
+    recommendedRetentionTankM3
+  };
+}
+
+export const DEFAULT_SERVICE_STATION_ASSUMPTIONS: ServiceStationAssumptions = {
+  stationCount: 38,
+  carsPerStationPerDay: 42,
+  heavyVehiclesPerStationPerDay: 6,
+  carWashLitersPerVehicle: 160,
+  heavyWashLitersPerVehicle: 420,
+  reclamationPercent: 45,
+  operatingHoursPerDay: 12,
+  storageAutonomyHours: 12,
+  boosterHeadM: 38,
+  pumpEfficiencyPercent: 68,
+  includeInMunicipalDemand: true
+};
+
+export function calculateServiceStations(
+  assumptions: ServiceStationAssumptions
+): ServiceStationResults {
+  const stations = Math.max(0, assumptions.stationCount || 0);
+  const perStationLiters =
+    Math.max(0, assumptions.carsPerStationPerDay || 0) *
+      Math.max(0, assumptions.carWashLitersPerVehicle || 0) +
+    Math.max(0, assumptions.heavyVehiclesPerStationPerDay || 0) *
+      Math.max(0, assumptions.heavyWashLitersPerVehicle || 0);
+
+  const grossWashLitersDay = stations * perStationLiters;
+  const grossWashM3Day = grossWashLitersDay / 1000;
+
+  const reclaimFrac = Math.min(85, Math.max(0, assumptions.reclamationPercent || 0)) / 100;
+  const reclaimedLitersDay = grossWashLitersDay * reclaimFrac;
+  const reclaimedM3Day = reclaimedLitersDay / 1000;
+
+  const netFreshWaterLitersDay = grossWashLitersDay - reclaimedLitersDay;
+  const netFreshWaterM3Day = netFreshWaterLitersDay / 1000;
+  const perStationNetM3Day = stations > 0 ? netFreshWaterM3Day / stations : 0;
+
+  const autonomyFrac = Math.max(2, assumptions.storageAutonomyHours || 12) / 24;
+  const freshStorageM3 = netFreshWaterM3Day * autonomyFrac;
+  const reclaimedSumpM3 = reclaimedM3Day * autonomyFrac;
+  const dedicatedStorageM3 = freshStorageM3 + reclaimedSumpM3;
+
+  const opHours = Math.max(1, assumptions.operatingHoursPerDay || 12);
+  const highPressureFeedFlowM3h = grossWashM3Day / opHours;
+  const freshMakeupFlowM3h = netFreshWaterM3Day / opHours;
+
+  const eff = Math.min(95, Math.max(10, assumptions.pumpEfficiencyPercent || 68)) / 100;
+  const head = Math.max(5, assumptions.boosterHeadM || 38);
+  const flowM3s = highPressureFeedFlowM3h / 3600;
+  const boosterHydraulicKw = (1000 * 9.81 * flowM3s * head) / eff / 1000;
+  const boosterMotorKw = boosterHydraulicKw * 1.15;
+  const boosterMotorHp = boosterMotorKw * 1.34102;
+
+  const reqDiaMm =
+    flowM3s > 0 ? Math.sqrt((4 * flowM3s) / (Math.PI * 1.4)) * 1000 : 50;
+  const recommendedFeedPipeMm =
+    STANDARD_PIPE_DIAMETERS.find(d => d >= reqDiaMm) ??
+    STANDARD_PIPE_DIAMETERS[STANDARD_PIPE_DIAMETERS.length - 1];
+
+  return {
+    grossWashLitersDay,
+    grossWashM3Day,
+    reclaimedLitersDay,
+    reclaimedM3Day,
+    netFreshWaterLitersDay,
+    netFreshWaterM3Day,
+    perStationNetM3Day,
+    dedicatedStorageM3,
+    reclaimedSumpM3,
+    freshStorageM3,
+    highPressureFeedFlowM3h,
+    freshMakeupFlowM3h,
+    boosterHydraulicKw,
+    boosterMotorKw,
+    boosterMotorHp,
+    recommendedFeedPipeMm
+  };
+}
+
+export const DEFAULT_EXISTING_SUPPLY_ASSUMPTIONS: ExistingSupplyAssumptions = {
+  activeTubewells: 76,
+  standbyTubewells: 13,
+  avgTubewellYieldM3h: 65.1,
+  currentSupplyHours: 7.7,
+  ohrCount: 16,
+  ohrCapacityM3: 17000,
+  residualPressureBar: 1.58,
+  staticWaterTableM: 74,
+  distributionZoneCode: 'DZ-ALL',
+  supplyTierLabel: 'Township-Wide PDA Tube-Well Grid (Phases 1–7 + HIE)'
+};
+
+// Typical Hayatabad diurnal demand curve weights (sum = 24)
+const HAYATABAD_HOURLY_DEMAND_FACTORS = [
+  0.42, 0.36, 0.34, 0.36, 0.55, 0.92,
+  1.38, 1.62, 1.58, 1.42, 1.24, 1.12,
+  1.05, 0.98, 0.94, 0.96, 1.08, 1.26,
+  1.45, 1.42, 1.25, 1.02, 0.78, 0.54
+];
+
+export function calculateExistingCondition(
+  supply: ExistingSupplyAssumptions,
+  currentDemandM3d: number
+): ExistingConditionResults {
+  const wells = Math.max(0, supply.activeTubewells || 0);
+  const yieldM3h = Math.max(0, supply.avgTubewellYieldM3h || 0);
+  const supplyHours = Math.min(24, Math.max(0, supply.currentSupplyHours || 0));
+
+  const installedCapacityM3h = wells * yieldM3h;
+  const currentSupplyM3d = installedCapacityM3h * supplyHours;
+
+  const deficitM3d = currentDemandM3d - currentSupplyM3d;
+  const deficitPercent =
+    currentDemandM3d > 0 ? (deficitM3d / currentDemandM3d) * 100 : 0;
+  const supplyCoveragePercent =
+    currentDemandM3d > 0 ? Math.min(150, (currentSupplyM3d / currentDemandM3d) * 100) : 100;
+
+  const avgHourlyDemand = currentDemandM3d / 24;
+  const storageCoverageHours =
+    avgHourlyDemand > 0 ? (supply.ohrCapacityM3 || 0) / avgHourlyDemand : 0;
+
+  let status: ExistingConditionResults['status'] = 'balanced';
+  if (deficitPercent <= -2) {
+    status = 'surplus';
+  } else if (deficitPercent <= 10) {
+    status = 'balanced';
+  } else if (deficitPercent <= 32) {
+    status = 'moderate-deficit';
+  } else {
+    status = 'critical-deficit';
+  }
+
+  // Morning (05:00-10:00) + Evening (16:00-21:00) intermittent pumping window model
+  const activeHoursSet = new Set<number>();
+  const morningCount = Math.ceil(supplyHours * 0.55);
+  const eveningCount = Math.max(0, Math.round(supplyHours) - morningCount);
+  for (let i = 0; i < morningCount; i++) activeHoursSet.add((5 + i) % 24);
+  for (let i = 0; i < eveningCount; i++) activeHoursSet.add((16 + i) % 24);
+
+  const hourlyProfile = HAYATABAD_HOURLY_DEMAND_FACTORS.map((factor, hr) => {
+    const demandM3h = avgHourlyDemand * factor;
+    const isPumping = activeHoursSet.has(hr);
+    const supplyM3h = isPumping ? installedCapacityM3h : 0;
+    return {
+      hourLabel: `${String(hr).padStart(2, '0')}:00`,
+      supplyM3h: Number(supplyM3h.toFixed(1)),
+      demandM3h: Number(demandM3h.toFixed(1))
+    };
+  });
+
+  return {
+    currentSupplyM3d,
+    currentDemandM3d,
+    deficitM3d,
+    deficitPercent,
+    supplyCoveragePercent,
+    installedCapacityM3h,
+    storageCoverageHours,
+    status,
+    hourlyProfile
+  };
+}
+
+export const DEFAULT_RAW_WATER_QUALITY: RawWaterQualityParams = {
+  turbidityNtu: 6.8,
+  tdsMgL: 580,
+  hardnessMgL: 345,
+  ironMgL: 0.36,
+  ph: 7.6,
+  nitrateMgL: 24,
+  fecalColiformCfu100ml: 3
+};
+
+export const DEFAULT_PLANT_ASSUMPTIONS: PlantAssumptions = {
+  operatingHours: 12,
+  allowancePercent: 10,
+  recoveryPercent: 96,
+  treatmentMode: 'optimized_design',
+  rawWaterQuality: { ...DEFAULT_RAW_WATER_QUALITY }
+};
+
+export function calculateTreatmentAnalysis(
+  assumptions: PlantAssumptions,
+  plantResults: PlantResults
+): TreatmentAnalysisResults {
+  const q = assumptions.rawWaterQuality || DEFAULT_RAW_WATER_QUALITY;
+  const designFlowM3h = Math.max(1, plantResults.designCapM3h || 100);
+  const dailyM3d = Math.max(1, plantResults.dailyProdM3d || designFlowM3h * 12);
+
+  const qualityRows: WaterQualityEvaluationRow[] = [
+    {
+      parameter: 'Turbidity',
+      value: q.turbidityNtu,
+      unit: 'NTU',
+      whoLimitLabel: '≤ 5.0 NTU (WHO/PEPA)',
+      compliant: q.turbidityNtu <= 5,
+      severity: q.turbidityNtu > 5 ? 'unsafe' : q.turbidityNtu > 1.5 ? 'aesthetic-warning' : 'ok',
+      note:
+        q.turbidityNtu > 5
+          ? 'Exceeds WHO/PEPA 5 NTU limit; shelters pathogens from chlorine disinfection.'
+          : q.turbidityNtu > 1.5
+            ? 'Within 5 NTU limit, but > 1 NTU triggers rapid sand polishing for optimal CT.'
+            : 'Clear groundwater turbidity suitable for direct chlorination.'
+    },
+    {
+      parameter: 'Total Dissolved Solids (TDS)',
+      value: q.tdsMgL,
+      unit: 'mg/L',
+      whoLimitLabel: '≤ 1,000 mg/L (PEPA)',
+      compliant: q.tdsMgL <= 1000,
+      severity: q.tdsMgL > 1000 ? 'unsafe' : q.tdsMgL > 750 ? 'aesthetic-warning' : 'ok',
+      note:
+        q.tdsMgL > 1000
+          ? 'Exceeds Pak-EPA 1,000 mg/L threshold; requires partial RO/blending.'
+          : 'Acceptable mineral salinity within Peshawar limestone aquifer range.'
+    },
+    {
+      parameter: 'Total Hardness (as CaCO₃)',
+      value: q.hardnessMgL,
+      unit: 'mg/L',
+      whoLimitLabel: '≤ 500 mg/L (Soften > 250)',
+      compliant: q.hardnessMgL <= 500,
+      severity: q.hardnessMgL > 500 ? 'unsafe' : q.hardnessMgL > 250 ? 'aesthetic-warning' : 'ok',
+      note:
+        q.hardnessMgL > 500
+          ? 'Severe karstic hardness exceeds PEPA 500 mg/L; causes heavy scaling.'
+          : q.hardnessMgL > 250
+            ? 'Hard Hayatabad limestone aquifer (> 250 mg/L); partial softening prevents boiler & heater scaling.'
+            : 'Moderate hardness with low pipe scaling risk.'
+    },
+    {
+      parameter: 'Total Iron (Fe)',
+      value: q.ironMgL,
+      unit: 'mg/L',
+      whoLimitLabel: '≤ 0.30 mg/L (WHO/PEPA)',
+      compliant: q.ironMgL <= 0.3,
+      severity: q.ironMgL > 0.3 ? 'aesthetic-warning' : 'ok',
+      note:
+        q.ironMgL > 0.3
+          ? 'Above 0.3 mg/L staining threshold; cascade aeration & oxidation recommended.'
+          : 'Below staining threshold.'
+    },
+    {
+      parameter: 'pH Level',
+      value: q.ph,
+      unit: 'pH',
+      whoLimitLabel: '6.5 – 8.5 (WHO/PEPA)',
+      compliant: q.ph >= 6.5 && q.ph <= 8.5,
+      severity: q.ph < 6.5 || q.ph > 8.5 ? 'unsafe' : 'ok',
+      note:
+        q.ph < 6.5 || q.ph > 8.5
+          ? 'Outside neutral potable band; reduces chlorine disinfection efficiency or corrodes mains.'
+          : 'Balanced pH for effective HOCl chlorination.'
+    },
+    {
+      parameter: 'Nitrate (NO₃⁻)',
+      value: q.nitrateMgL,
+      unit: 'mg/L',
+      whoLimitLabel: '≤ 50 mg/L (WHO/PEPA)',
+      compliant: q.nitrateMgL <= 50,
+      severity: q.nitrateMgL > 50 ? 'unsafe' : q.nitrateMgL > 35 ? 'aesthetic-warning' : 'ok',
+      note:
+        q.nitrateMgL > 50
+          ? 'Exceeds WHO health guideline (50 mg/L); health risk for infants — RO/ion-exchange required.'
+          : 'Within safe groundwater nitrate margin.'
+    },
+    {
+      parameter: 'Fecal / E. Coli Coliforms',
+      value: q.fecalColiformCfu100ml,
+      unit: 'CFU/100mL',
+      whoLimitLabel: '0 CFU/100mL (WHO Zero)',
+      compliant: q.fecalColiformCfu100ml <= 0,
+      severity: q.fecalColiformCfu100ml > 0 ? 'unsafe' : 'ok',
+      note:
+        q.fecalColiformCfu100ml > 0
+          ? 'Microbiological contamination detected! Direct unchlorinated supply is UNSAFE.'
+          : 'Zero fecal coliform detected at borewell head (residual chlorination still advised).'
+    }
+  ];
+
+  const failedSafetyCount = qualityRows.filter(r => r.severity === 'unsafe').length;
+  const warningCount = qualityRows.filter(r => r.severity === 'aesthetic-warning').length;
+  const directSupplyViable = failedSafetyCount === 0;
+
+  // Optimized unit processes based on raw quality & phase capacity
+  const needsAeration = q.ironMgL > 0.3;
+  const needsClarifier = q.turbidityNtu > 5;
+  const needsFiltration = q.turbidityNtu > 1 || needsAeration || needsClarifier;
+  const needsSoftening = q.hardnessMgL > 250;
+  const needsRoBlending = q.tdsMgL > 1000 || q.nitrateMgL > 50;
+  const needsDisinfection = true; // Mandatory municipal safety barrier
+
+  const clarifierVolumeM3 = designFlowM3h * 2.5;
+  const clarifierAreaM2 = designFlowM3h / 2.0;
+  const filterAreaM2 = designFlowM3h / 6.0;
+  const softeningBypassPct = needsSoftening
+    ? Math.min(85, Math.max(25, Math.round(((q.hardnessMgL - 180) / q.hardnessMgL) * 100)))
+    : 0;
+  const roSlipPct = needsRoBlending
+    ? Math.min(75, Math.max(20, Math.round(Math.max((q.tdsMgL - 700) / q.tdsMgL, (q.nitrateMgL - 35) / q.nitrateMgL) * 100)))
+    : 0;
+  const alumDoseMgL = needsClarifier ? Math.min(45, Math.round(12 + q.turbidityNtu * 1.4)) : 0;
+
+  const unitProcesses: TreatmentProcessUnit[] = [
+    {
+      id: 'aeration',
+      name: 'Cascade Aeration & Iron Oxidation',
+      required: needsAeration,
+      statusLabel: needsAeration ? 'Active Process' : 'Bypassed',
+      sizingMetric: needsAeration ? `${(designFlowM3h * 0.08).toFixed(1)} m² tray area` : 'Fe ≤ 0.30 mg/L',
+      chemicalOrSpec: needsAeration ? 'Multi-tray cascade weir + 15 min detention' : 'Not triggered',
+      reason: needsAeration
+        ? `Oxidizes dissolved Iron (${q.ironMgL.toFixed(2)} mg/L) to removable ferric floc.`
+        : 'Raw iron is already within WHO ≤ 0.30 mg/L limit.'
+    },
+    {
+      id: 'sedimentation',
+      name: 'Coagulation & Tube-Settler Sedimentation',
+      required: needsClarifier,
+      statusLabel: needsClarifier ? 'Active Process' : 'Bypassed',
+      sizingMetric: needsClarifier
+        ? `${Math.round(clarifierVolumeM3).toLocaleString()} m³ basin (${clarifierAreaM2.toFixed(1)} m²)`
+        : 'Turbidity ≤ 5 NTU',
+      chemicalOrSpec: needsClarifier
+        ? `Alum ~${alumDoseMgL} mg/L (${((dailyM3d * alumDoseMgL) / 1000).toFixed(1)} kg/d)`
+        : 'Direct filtration viable',
+      reason: needsClarifier
+        ? `Raw turbidity (${q.turbidityNtu.toFixed(1)} NTU) requires flocculation settling prior to filters.`
+        : 'Low turbidity groundwater skips primary clarifier stage.'
+    },
+    {
+      id: 'filtration',
+      name: 'Rapid Gravity Sand Filtration',
+      required: needsFiltration,
+      statusLabel: needsFiltration ? 'Active Process' : 'Standby Polishing',
+      sizingMetric: `${filterAreaM2.toFixed(1)} m² filter bed @ 6 m/h`,
+      chemicalOrSpec: '0.8 m silica sand + 0.3 m anthracite dual media',
+      reason: needsFiltration
+        ? 'Polishes effluent turbidity below 1.0 NTU for hospital & residential distribution.'
+        : 'Minimal suspended load; cartridge strainer sufficient.'
+    },
+    {
+      id: 'softening',
+      name: 'Split-Stream Hardness Softening (Lime / IX)',
+      required: needsSoftening,
+      statusLabel: needsSoftening ? `Active (${softeningBypassPct}% Split)` : 'Not Required',
+      sizingMetric: needsSoftening
+        ? `${((designFlowM3h * softeningBypassPct) / 100).toFixed(1)} m³/h softened stream`
+        : 'Hardness ≤ 250 mg/L',
+      chemicalOrSpec: needsSoftening
+        ? 'Target blended hardness 150–180 mg/L CaCO₃'
+        : 'No scaling mitigation needed',
+      reason: needsSoftening
+        ? `Hardness (${q.hardnessMgL} mg/L CaCO₃) exceeds 250 mg/L aesthetic & heater protection target.`
+        : 'Acceptable CaCO₃ hardness for municipal supply.'
+    },
+    {
+      id: 'ro_blending',
+      name: 'Membrane RO / Nitrate Reduction Slip-Stream',
+      required: needsRoBlending,
+      statusLabel: needsRoBlending ? `Active (${roSlipPct}% Slip)` : 'Not Required',
+      sizingMetric: needsRoBlending
+        ? `${((designFlowM3h * roSlipPct) / 100).toFixed(1)} m³/h permeate`
+        : 'TDS & NO₃⁻ Compliant',
+      chemicalOrSpec: needsRoBlending ? 'Brackish RO + mineral remineralization blend' : 'Groundwater mineral balance safe',
+      reason: needsRoBlending
+        ? 'Triggered by elevated TDS (> 1,000 mg/L) or Nitrate (> 50 mg/L).'
+        : 'TDS and Nitrate both meet Pak-EPA drinking water standards.'
+    },
+    {
+      id: 'disinfection',
+      name: 'Chlorination & Contact Basin',
+      required: needsDisinfection,
+      statusLabel: 'Mandatory Final Barrier',
+      sizingMetric: `${(designFlowM3h * 0.5).toFixed(1)} m³ baffled tank (30+ min)`,
+      chemicalOrSpec: 'Gas Cl₂ / NaOCl dosing for 0.2–0.5 mg/L tail residual',
+      reason:
+        q.fecalColiformCfu100ml > 0
+          ? `Eliminates ${q.fecalColiformCfu100ml} CFU/100mL coliforms & protects distribution lines.`
+          : 'Maintains protective 0.2–0.5 mg/L free chlorine residual to Phase tail-ends.'
+    }
+  ];
+
+  const chemicalNotes: string[] = [];
+  if (needsClarifier) {
+    chemicalNotes.push(`Alum Coagulant: ${((dailyM3d * alumDoseMgL) / 1000).toFixed(1)} kg/day`);
+  }
+  if (needsSoftening) {
+    chemicalNotes.push(
+      `Softening Slip Flow: ${((designFlowM3h * softeningBypassPct) / 100).toFixed(1)} m³/h to blend 345 → 180 mg/L`
+    );
+  }
+  if (needsRoBlending) {
+    chemicalNotes.push(`RO Slip Flow: ${((designFlowM3h * roSlipPct) / 100).toFixed(1)} m³/h`);
+  }
+  chemicalNotes.push(`Chlorination Capacity: Sized for ${designFlowM3h.toFixed(1)} m³/h peak flow`);
+
+  const summaryVerdict =
+    assumptions.treatmentMode === 'without_treatment'
+      ? directSupplyViable
+        ? `Direct Tube-Well Supply is Hygienically Viable (${warningCount} aesthetic warnings) — residual chlorination still advised at overhead tanks.`
+        : `Direct Supply UNSAFE (${failedSafetyCount} WHO/PEPA safety violations) — immediate treatment & disinfection required before distribution.`
+      : `Optimized Treatment Chain Ready: ${unitProcesses.filter(u => u.required).length} active unit processes sized for ${designFlowM3h.toFixed(1)} m³/h.`;
+
+  return {
+    mode: assumptions.treatmentMode,
+    directSupplyViable,
+    failedSafetyCount,
+    warningCount,
+    summaryVerdict,
+    qualityRows,
+    unitProcesses,
+    chemicalNotes
+  };
+}
+
+export const DEFAULT_DISINFECTION_CONFIG: DisinfectionConfig = {
+  chlorineDoseMgL: 2.2,
+  chlorineDemandMgL: 1.1,
+  networkDecayMgL: 0.72,
+  contactTimeMin: 35,
+  bafflingFactor: 0.5,
+  waterTempC: 20,
+  ph: 7.6,
+  targetMinResidualMgL: 0.2,
+  targetMaxResidualMgL: 0.5
+};
+
+export function calculateDisinfection(
+  designFlowM3h: number,
+  dailyM3d: number,
+  config: DisinfectionConfig
+): DisinfectionResults {
+  const dose = Math.max(0, config.chlorineDoseMgL || 0);
+  const demand = Math.max(0, config.chlorineDemandMgL || 0);
+  const decay = Math.max(0, config.networkDecayMgL || 0);
+  const contactTime = Math.max(1, config.contactTimeMin || 30);
+  const baffling = Math.min(1, Math.max(0.1, config.bafflingFactor || 0.5));
+  const ph = Math.min(9.5, Math.max(6.0, config.ph || 7.6));
+  const temp = Math.min(35, Math.max(5, config.waterTempC || 20));
+
+  const freeResidualPlantMgL = Math.max(0, dose - demand);
+  const tailEndResidualMgL = Math.max(0, freeResidualPlantMgL - decay);
+  const effectiveT10Min = contactTime * baffling;
+  const actualCtMgMinL = freeResidualPlantMgL * effectiveT10Min;
+
+  // Approximate EPA/WHO CT required for 3-log Giardia / 4-log virus inactivation as a function of pH & temperature
+  const baseCtAt20C = 20;
+  const phFactor = Math.pow(1.45, ph - 7.5);
+  const tempFactor = Math.pow(1.06, 20 - temp);
+  const requiredCtMgMinL = Math.max(6, Math.min(80, baseCtAt20C * phFactor * tempFactor));
+
+  const ctCompliant = actualCtMgMinL >= requiredCtMgMinL && freeResidualPlantMgL > 0.2;
+
+  let tailEndStatus: DisinfectionResults['tailEndStatus'] = 'compliant';
+  if (tailEndResidualMgL < (config.targetMinResidualMgL || 0.2)) {
+    tailEndStatus = 'under-dosed';
+  } else if (tailEndResidualMgL > (config.targetMaxResidualMgL || 0.5)) {
+    tailEndStatus = 'over-chlorinated';
+  }
+
+  const contactBasinVolumeM3 = Math.max(0, designFlowM3h) * (contactTime / 60);
+  const chlorineGasKgDay = (Math.max(0, dailyM3d) * dose) / 1000;
+  // 12.5% NaOCl contains ~0.125 kg available Cl2 per liter (density ~1.2 -> ~0.15 kg/L active)
+  const naocl125LitersDay = chlorineGasKgDay / 0.15;
+
+  return {
+    freeResidualPlantMgL,
+    tailEndResidualMgL,
+    effectiveT10Min,
+    actualCtMgMinL,
+    requiredCtMgMinL,
+    ctCompliant,
+    tailEndStatus,
+    contactBasinVolumeM3,
+    chlorineGasKgDay,
+    naocl125LitersDay
+  };
+}
+
+export const DEFAULT_TARIFF_ASSUMPTIONS: TariffAssumptions = {
+  marla5Pct: 28,
+  marla10Pct: 36,
+  kanal1Pct: 24,
+  kanal2HighRisePct: 12,
+  marla5MonthlyPkr: 550,
+  marla10MonthlyPkr: 900,
+  kanal1MonthlyPkr: 1550,
+  kanal2HighRiseMonthlyPkr: 2650,
+  commercialRatePkrM3: 115,
+  hospitalRatePkrM3: 95,
+  serviceStationRatePkrM3: 175,
+  industrialRatePkrM3: 145,
+  collectionEfficiencyPercent: 78,
+  opexPkrPerM3: 44,
+  estimatorClass: 'domestic_10marla',
+  estimatorMonthlyM3: 32
+};
+
+export function calculateTariffBilling(
+  categories: DemandCategory[],
+  lossPercentage: number,
+  serviceStationNetFreshM3d: number,
+  includeServiceStationsInGrid: boolean,
+  assumptions: TariffAssumptions
+): TariffResults {
+  const DAYS_PER_MONTH = 30;
+  const eff = Math.min(100, Math.max(10, assumptions.collectionEfficiencyPercent || 78)) / 100;
+
+  const findCatM3d = (id: string) => {
+    const found = categories.find(c => c.id === id);
+    if (!found) return 0;
+    return ((found.qty || 0) * (found.rate || 0)) / 1000;
+  };
+
+  const resCapita = categories.find(c => c.id === 'residential')?.qty || 0;
+  const highriseCapita = categories.find(c => c.id === 'highrises')?.qty || 0;
+  const resM3d = findCatM3d('residential') + findCatM3d('highrises');
+
+  // Average Hayatabad household size = ~6.4 persons/connection
+  const totalDomConnections = Math.round((resCapita + highriseCapita) / 6.4);
+  const pctSum = Math.max(
+    1,
+    assumptions.marla5Pct + assumptions.marla10Pct + assumptions.kanal1Pct + assumptions.kanal2HighRisePct
+  );
+  const weightedMonthlyDomPkr =
+    (assumptions.marla5Pct * assumptions.marla5MonthlyPkr +
+      assumptions.marla10Pct * assumptions.marla10MonthlyPkr +
+      assumptions.kanal1Pct * assumptions.kanal1MonthlyPkr +
+      assumptions.kanal2HighRisePct * assumptions.kanal2HighRiseMonthlyPkr) /
+    pctSum;
+
+  const domVolM3Month = resM3d * DAYS_PER_MONTH;
+  const domBilledPkr = totalDomConnections * weightedMonthlyDomPkr;
+
+  const commercialM3d =
+    findCatM3d('commercial') + findCatM3d('offices') + findCatM3d('education') + findCatM3d('mosques');
+  const commercialVolMonth = commercialM3d * DAYS_PER_MONTH;
+  const commercialBilledPkr = commercialVolMonth * assumptions.commercialRatePkrM3;
+
+  const hospitalM3d = findCatM3d('hospitals');
+  const hospitalVolMonth = hospitalM3d * DAYS_PER_MONTH;
+  const hospitalBilledPkr = hospitalVolMonth * assumptions.hospitalRatePkrM3;
+
+  const stationM3d = includeServiceStationsInGrid ? serviceStationNetFreshM3d : 0;
+  const stationVolMonth = stationM3d * DAYS_PER_MONTH;
+  const stationBilledPkr = stationVolMonth * assumptions.serviceStationRatePkrM3;
+
+  const industrialM3d = findCatM3d('industrial') + findCatM3d('parks');
+  const industrialVolMonth = industrialM3d * DAYS_PER_MONTH;
+  const industrialBilledPkr = industrialVolMonth * assumptions.industrialRatePkrM3;
+
+  const makeRow = (label: string, volMonth: number, billed: number) => ({
+    label,
+    volumeM3Month: volMonth,
+    billedPkrMonth: billed,
+    collectedPkrMonth: billed * eff,
+    effectiveRatePkrM3: volMonth > 0 ? billed / volMonth : 0
+  });
+
+  const breakdownRows = [
+    makeRow(
+      `Domestic Plots & Apartments (~${totalDomConnections.toLocaleString()} conn.)`,
+      domVolM3Month,
+      domBilledPkr
+    ),
+    makeRow('Commercial Markaz, Offices & Campuses', commercialVolMonth, commercialBilledPkr),
+    makeRow('Healthcare Cluster (HMC, NWGH, RMI, IKD)', hospitalVolMonth, hospitalBilledPkr),
+    makeRow('Vehicle Service Stations (Net Fresh)', stationVolMonth, stationBilledPkr),
+    makeRow('Hayatabad Industrial Estate (HIE) & Parks', industrialVolMonth, industrialBilledPkr)
+  ];
+
+  const monthlyBilledPkr = breakdownRows.reduce((acc, r) => acc + r.billedPkrMonth, 0);
+  const monthlyCollectedPkr = monthlyBilledPkr * eff;
+  const annualCollectedMillionPkr = (monthlyCollectedPkr * 12) / 1_000_000;
+
+  const netCustomerDailyM3 = resM3d + commercialM3d + hospitalM3d + stationM3d + industrialM3d;
+  const grossSuppliedDailyM3 = netCustomerDailyM3 * (1 + Math.max(0, lossPercentage) / 100);
+  const monthlySupplyCostPkr = grossSuppliedDailyM3 * DAYS_PER_MONTH * Math.max(1, assumptions.opexPkrPerM3);
+  const costRecoveryPercent =
+    monthlySupplyCostPkr > 0 ? (monthlyCollectedPkr / monthlySupplyCostPkr) * 100 : 100;
+  const netMonthlyBalancePkr = monthlyCollectedPkr - monthlySupplyCostPkr;
+
+  // Individual Consumer Bill Estimator (PDA plot flat + volumetric surcharge above 25 m3/mo or pure metered for non-dom)
+  const consM3 = Math.max(0, assumptions.estimatorMonthlyM3 || 0);
+  let estimatedConsumerBillPkr = 0;
+  let estimatedConsumerBreakdown = '';
+  const excessDomM3 = Math.max(0, consM3 - 30);
+
+  switch (assumptions.estimatorClass) {
+    case 'domestic_5marla':
+      estimatedConsumerBillPkr = assumptions.marla5MonthlyPkr + excessDomM3 * 25;
+      estimatedConsumerBreakdown = `Base 5-Marla Tariff PKR ${assumptions.marla5MonthlyPkr} + ${excessDomM3} m³ tier (>30 m³ @ PKR 25/m³)`;
+      break;
+    case 'domestic_10marla':
+      estimatedConsumerBillPkr = assumptions.marla10MonthlyPkr + excessDomM3 * 30;
+      estimatedConsumerBreakdown = `Base 10-Marla Tariff PKR ${assumptions.marla10MonthlyPkr} + ${excessDomM3} m³ tier (>30 m³ @ PKR 30/m³)`;
+      break;
+    case 'domestic_1kanal':
+      estimatedConsumerBillPkr = assumptions.kanal1MonthlyPkr + excessDomM3 * 38;
+      estimatedConsumerBreakdown = `Base 1-Kanal Tariff PKR ${assumptions.kanal1MonthlyPkr} + ${excessDomM3} m³ tier (>30 m³ @ PKR 38/m³)`;
+      break;
+    case 'domestic_2kanal':
+      estimatedConsumerBillPkr = assumptions.kanal2HighRiseMonthlyPkr + excessDomM3 * 45;
+      estimatedConsumerBreakdown = `Base 2-Kanal+ Tariff PKR ${assumptions.kanal2HighRiseMonthlyPkr} + ${excessDomM3} m³ tier (>30 m³ @ PKR 45/m³)`;
+      break;
+    case 'commercial':
+      estimatedConsumerBillPkr = 1800 + consM3 * assumptions.commercialRatePkrM3;
+      estimatedConsumerBreakdown = `PKR 1,800 fixed meter charge + ${consM3} m³ × PKR ${assumptions.commercialRatePkrM3}/m³`;
+      break;
+    case 'hospital':
+      estimatedConsumerBillPkr = 12000 + consM3 * assumptions.hospitalRatePkrM3;
+      estimatedConsumerBreakdown = `PKR 12,000 institutional meter charge + ${consM3} m³ × PKR ${assumptions.hospitalRatePkrM3}/m³`;
+      break;
+    case 'service_station':
+      estimatedConsumerBillPkr = 4500 + consM3 * assumptions.serviceStationRatePkrM3;
+      estimatedConsumerBreakdown = `PKR 4,500 commercial wash charge + ${consM3} m³ × PKR ${assumptions.serviceStationRatePkrM3}/m³`;
+      break;
+    case 'industrial':
+      estimatedConsumerBillPkr = 15000 + consM3 * assumptions.industrialRatePkrM3;
+      estimatedConsumerBreakdown = `PKR 15,000 HIE bulk meter charge + ${consM3} m³ × PKR ${assumptions.industrialRatePkrM3}/m³`;
+      break;
+  }
+
+  return {
+    monthlyBilledPkr,
+    monthlyCollectedPkr,
+    annualCollectedMillionPkr,
+    monthlySupplyCostPkr,
+    costRecoveryPercent,
+    netMonthlyBalancePkr,
+    estimatedConsumerBillPkr,
+    estimatedConsumerBreakdown,
+    breakdownRows
+  };
+}
+
+export const DEFAULT_GROUNDWATER_ASSUMPTIONS: GroundwaterAssumptions = {
+  currentWaterTableDepthM: 74,
+  historicalDeclineRateMYear: 1.45,
+  naturalRechargeM3d: 34500,
+  pumpCutoffDepthM: 125,
+  artificialRechargeBoostPercent: 10
+};
+
+export function calculateGroundwaterDepletion(
+  assumptions: GroundwaterAssumptions,
+  currentExtractionM3d: number,
+  populationResults: PopulationForecastResults
+): GroundwaterResults {
+  const depthNow = Math.max(5, assumptions.currentWaterTableDepthM || 74);
+  const cutoffDepth = Math.max(depthNow + 5, assumptions.pumpCutoffDepthM || 125);
+  const baseDecline = Math.max(0, assumptions.historicalDeclineRateMYear || 1.45);
+  const natRecharge = Math.max(100, assumptions.naturalRechargeM3d || 34500);
+  const boostFrac = Math.min(80, Math.max(0, assumptions.artificialRechargeBoostPercent || 0)) / 100;
+  const safeSustainableYieldM3d = natRecharge * (1 + boostFrac);
+
+  const extraction = Math.max(0, currentExtractionM3d);
+  const overdraftM3d = extraction - safeSustainableYieldM3d;
+  const overdraftRatio = safeSustainableYieldM3d > 0 ? extraction / safeSustainableYieldM3d : 1;
+
+  // Dynamic decline scales proportionally with overdraft intensity above safe yield
+  const projectedAnnualDeclineMYear =
+    overdraftM3d <= 0
+      ? Math.max(0, baseDecline * 0.15)
+      : baseDecline * Math.max(0.6, Math.min(2.8, overdraftRatio));
+
+  const baseYear = populationResults.baseYear;
+  const targetYear = populationResults.targetYear;
+  const basePop = Math.max(1, populationResults.basePopulation);
+  const rawTimeline = populationResults.selectedResult.timeline || [
+    { year: baseYear, population: basePop },
+    { year: targetYear, population: populationResults.selectedResult.forecastedPopulation }
+  ];
+
+  // Ensure timeline starts at baseYear
+  const futurePoints = rawTimeline.filter(pt => pt.year >= baseYear);
+  const points = futurePoints.length > 0 ? futurePoints : [{ year: baseYear, population: basePop }];
+
+  let runningDepth = depthNow;
+  let runningSafeDepth = depthNow;
+  const timeline = points.map((pt, idx) => {
+    const prevYear = idx === 0 ? pt.year : points[idx - 1].year;
+    const dt = Math.max(0, pt.year - prevYear);
+    const popRatio = pt.population / basePop;
+    const estExtractionM3d = extraction * popRatio;
+    const localOverdraft = Math.max(0, estExtractionM3d - safeSustainableYieldM3d);
+    const localRatio = safeSustainableYieldM3d > 0 ? estExtractionM3d / safeSustainableYieldM3d : 1;
+    const stepDeclineRate =
+      localOverdraft <= 0
+        ? baseDecline * 0.12
+        : baseDecline * Math.max(0.65, Math.min(3.2, localRatio));
+
+    if (idx > 0) {
+      runningDepth += stepDeclineRate * dt;
+      runningSafeDepth += baseDecline * 0.2 * dt; // Stabilized recharge curve
+    }
+
+    return {
+      year: pt.year,
+      projectedDepthM: Number(runningDepth.toFixed(1)),
+      safeDepthM: Number(runningSafeDepth.toFixed(1)),
+      extractionM3d: Math.round(estExtractionM3d),
+      safeYieldM3d: Math.round(safeSustainableYieldM3d),
+      population: Math.round(pt.population)
+    };
+  });
+
+  const targetYearDepthM = timeline[timeline.length - 1]?.projectedDepthM ?? depthNow;
+  const remainingHeadroomM = cutoffDepth - depthNow;
+  const yearsUntilCutoff =
+    projectedAnnualDeclineMYear > 0.05
+      ? Number((remainingHeadroomM / projectedAnnualDeclineMYear).toFixed(1))
+      : null;
+
+  let sustainabilityStatus: GroundwaterResults['sustainabilityStatus'] = 'sustainable';
+  if (overdraftRatio > 1.25 || projectedAnnualDeclineMYear >= 1.5) {
+    sustainabilityStatus = 'critical-mining';
+  } else if (overdraftRatio > 0.95 || projectedAnnualDeclineMYear >= 0.7) {
+    sustainabilityStatus = 'stressed';
+  }
+
+  return {
+    currentExtractionM3d: extraction,
+    safeSustainableYieldM3d,
+    overdraftM3d,
+    overdraftRatio,
+    projectedAnnualDeclineMYear,
+    targetYearDepthM,
+    yearsUntilCutoff,
+    sustainabilityStatus,
+    timeline
+  };
+}
+
+
